@@ -1,0 +1,46 @@
+#ifndef LIST_H
+#define LIST_H
+
+/*
+ * 一个能装 int 的动态数组。
+ * data 指着装数的内存，size 记着装了几个，capacity 记着那块内存能装几个。
+ * 三个成员由 list.c 维护，调用的人通过下面的函数使用列表。
+ */
+struct list {
+    int* data;
+    int size;
+    int capacity;
+};
+
+/*
+ * 新建一个空列表。
+ * 成功时交回一个指针，内存不够时交回 NULL。
+ */
+struct list* list_new(void);
+
+/*
+ * 释放整个列表。
+ * 传 NULL 进来什么也不做。
+ */
+void list_free(struct list* l);
+
+/*
+ * 往末尾放一个数。l 不能是 NULL。
+ * 成功时交回 1，失败时交回 0。
+ * 失败时列表保持原样，原来的数一个都不动。
+ */
+int list_push(struct list* l, int value);
+
+/*
+ * 读第 index 个数，下标从 0 数起。l 不能是 NULL。
+ * index 越界时交回 0。
+ */
+int list_get(const struct list* l, int index);
+
+/*
+ * 交回列表里现在有几个数。l 不能是 NULL。
+ * 空列表交回 0。
+ */
+int list_size(const struct list* l);
+
+#endif

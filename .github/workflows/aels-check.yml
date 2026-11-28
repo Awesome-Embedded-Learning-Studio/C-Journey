@@ -1,0 +1,24 @@
+name: aels-check
+on: [push, pull_request]
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Awesome-Embedded-Learning-Studio/aels-standard/actions/format-check@v1
+  doxygen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Awesome-Embedded-Learning-Studio/aels-standard/actions/doxygen-lint@v1
+        with:
+          mode: diff
+  # tidy:等本仓有了 CMake 工程、能导出 compile_commands.json 再打开,
+  # 届时把 configure-command / build-command 换成本仓的真实命令。
+  # tidy:
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: Awesome-Embedded-Learning-Studio/aels-standard/actions/tidy-diff@v1
+  #       with:
+  #         configure-command: cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON

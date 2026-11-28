@@ -1,19 +1,44 @@
-# C-Journey clang-tidy 配置(阶段4·Ch12 引入)。
-# 选 bugprone/readability/performance 三大族(高价值、低误报),
-# 关掉教程代码会刷屏的几个(magic-numbers 教程里全是字面量、identifier-length
-# 短名多、easily-swappable-parameters 教程函数参数少、cognitive-complexity 示例本就简单)。
+# AELS 统一 .clang-tidy 基线 | clang-tidy >= 19
+# HeaderFilterRegex 里的 REPO_SRC_ROOT 是槽位,本仓定了源码根(如 src/)后换进去。
+# 子目录差异化:子目录 .clang-tidy + InheritParentConfig: true。
+---
 Checks: >
   -*,
   bugprone-*,
-  performance-*,
-  readability-*,
   -bugprone-easily-swappable-parameters,
-  -readability-magic-numbers,
+  clang-analyzer-*,
+  concurrency-*,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner,
+  modernize-*,
+  -modernize-avoid-c-arrays,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  portability-*,
+  readability-*,
   -readability-identifier-length,
+  -readability-magic-numbers,
   -readability-function-cognitive-complexity,
-  -readability-else-after-return,
-  -readability-named-parameter,
-  -readability-non-const-parameter,
-  -readability-implicit-bool-conversion,
-WarningsAsErrors: ''
-HeaderFilterRegex: '^(?!.*(stdlib|bits/|sys/)).*$'
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-init-variables
+WarningsAsErrors: ''            # 门禁走 CI diff-only,本地不炸编辑
+FormatStyle: file
+HeaderFilterRegex: 'REPO_SRC_ROOT/.*\.(h|hpp)$'
+CheckOptions:
+  - readability-function-cognitive-complexity.Threshold: 25
+  - readability-identifier-naming.TypeCase: CamelCase
+  - readability-identifier-naming.ConceptCase: CamelCase
+  - readability-identifier-naming.TemplateParameterCase: CamelCase
+  - readability-identifier-naming.FunctionCase: lower_case
+  - readability-identifier-naming.MethodCase: lower_case
+  - readability-identifier-naming.VariableCase: lower_case
+  - readability-identifier-naming.ParameterCase: lower_case
+  - readability-identifier-naming.PrivateMemberSuffix: '_'
+  - readability-identifier-naming.ProtectedMemberSuffix: '_'
+  - readability-identifier-naming.ConstantPrefix: 'k'
+  - readability-identifier-naming.ClassConstantPrefix: 'k'
+  - readability-identifier-naming.ScopedEnumConstantPrefix: 'k'
+  - readability-identifier-naming.GlobalVariablePrefix: 'g_'
+  - readability-identifier-naming.MacroCase: UPPER_CASE
+  - readability-identifier-naming.NamespaceCase: lower_case

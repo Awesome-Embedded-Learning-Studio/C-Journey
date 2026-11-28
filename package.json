@@ -3,13 +3,16 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.5.1",
   "scripts": {
-    "dev": "vitepress dev documents",
-    "build": "tsx scripts/build.ts",
+    "dev": "vitepress dev site",
+    "build": "pnpm check:links && vitepress build site",
+    "build:force": "pnpm check:links && vitepress build site --cleanCache",
+    "preview": "vitepress preview site",
     "check:links": "python3 scripts/check_links.py",
-    "build:single": "npm run check:links && vitepress build documents",
-    "build:force": "tsx scripts/build.ts --force",
-    "preview": "vitepress preview documents"
+    "check:frontmatter": "python3 scripts/validate_frontmatter.py",
+    "build:examples": "python3 scripts/build_examples.py",
+    "check:tidy": "python3 scripts/clang_tidy_check.py"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",

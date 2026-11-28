@@ -1,10 +1,10 @@
 """C-Journey 单一标签源(single source of truth)—— 本文件是 tags.json 的薄加载器。
 
 标签的分类/中英文名/角色全部在 **scripts/tags.json**(Python 与 TS 共读:
-TS 侧见 documents/.vitepress/tags-manifest.ts)。本文件把 JSON 摊平成
+TS 侧见 site/.vitepress/config/tags-manifest.ts)。本文件把 JSON 摊平成
 validate_frontmatter.py 等下游习惯的集合名,**改标签只改 tags.json**。
 
-难度/C 标准/章号不是标签,仍留在本文件。
+难度/C 标准不是标签,仍留在本文件。
 """
 
 import json
@@ -34,9 +34,7 @@ DIFFICULTIES = {"beginner", "intermediate", "advanced"}
 # 支持的 C 标准(c_standard frontmatter 取值)
 C_STANDARDS = {89, 90, 99, 11, 17, 23}
 
-# 课程阶段编号(0..7 为正式阶段);chapter 亦接受任意整数(供 advanced/misc 用)
-CHAPTERS = {0, 1, 2, 3, 4, 5, 6, 7}
-EXTRA_CHAPTERS = {"advanced"}
+# chapter 取任意非负整数(分区内文章的序号,与文件名前缀一致)
 
 
 def is_valid_tag(tag) -> bool:

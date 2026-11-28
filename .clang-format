@@ -1,38 +1,60 @@
+# AELS 统一 .clang-format 基线 | clang-format >= 19
+# 本仓的格式化配置,可直接改。
 ---
-# C-Journey 的 C 代码风格(clang-format 22)。
-# 基础 LLVM:4 空格缩进、行宽 100、左贴指针(*)、Attach 大括号。
-# 目前在 examples/ 强制执行;projects/ 为各阶段遗留代码(多用 Tab / 厂商工程),
-# 暂不强制,按项目逐个整改后再纳入。
 BasedOnStyle: LLVM
+Standard: c++20                # 只影响格式化判断;语言标准由 CMake 声明
+ColumnLimit: 100
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
-ColumnLimit: 100
+ContinuationIndentWidth: 4
 
-# 大括号与指针
+# 大括号:K&R 附加式
 BreakBeforeBraces: Attach
+
+# 指针/引用:左贴(int* p)
 PointerAlignment: Left
 DerivePointerAlignment: false
 
-# 空格
-SpaceBeforeParens: ControlStatements
-SpaceAfterCStyleCast: true
+# 类内布局
+AccessModifierOffset: -4       # public: 落列 0
+NamespaceIndentation: None
+FixNamespaceComments: true
 
-# 对齐
-AlignAfterOpenBracket: Align
-AlignTrailingComments: true
-AlignEscapedNewlines: Left
+# include:默认保序(教学仓依赖讲解顺序);产品仓可覆盖为 Regroup + 三级 Categories
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
 
-# 短语句:一律展开,教学代码要可读
+# 短语句
+AllowShortFunctionsOnASingleLine: Inline
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
-AllowShortFunctionsOnASingleLine: Empty
-AllowShortBlocksOnASingleLine: Empty
 AllowShortCaseLabelsOnASingleLine: false
 
-# include 不自动重排(避免打乱教学顺序)
-SortIncludes: Never
+# 对齐:赋值/声明不做连续对齐(朴素档);宏保留对齐(寄存器表收益大)
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignConsecutiveMacros: AcrossComments
+AlignTrailingComments: true
+AlignEscapedNewlines: Right
+AlignAfterOpenBracket: Align
+AlignOperands: true
 
-# 空行
-MaxEmptyLinesToKeep: 2
-KeepEmptyLinesAtTheStartOfBlocks: false
+# 空格
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: false
+SpaceAfterTemplateKeyword: true
+SpaceInEmptyParentheses: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+
+# 换行与文件
+IndentPPDirectives: AfterHash
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+BreakTemplateDeclarations: Yes  # clang-format 19+ 键名(旧名 AlwaysBreakTemplateDeclarations 作废)
+MaxEmptyLinesToKeep: 1
+InsertBraces: true              # 单语句强制大括号;教学示例仓可覆盖为 false
+InsertNewlineAtEOF: true
+LineEnding: LF
+ReflowComments: true
