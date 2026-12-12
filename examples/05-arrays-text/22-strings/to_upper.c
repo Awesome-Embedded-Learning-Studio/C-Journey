@@ -1,18 +1,13 @@
 #include <stdio.h>
 
 int main(void) {
-    char word[16];
-
-    printf("敲一个英文单词：\n");
-    scanf("%15s", word);
-
-    for (int i = 0; word[i] != '\0'; i++) {
-        if (word[i] >= 'a' && word[i] <= 'z') {
-            word[i] = (char)(word[i] - 'a' + 'A');
+    char motto[] = "score counts";
+    printf("换之前是 %s\n", motto);
+    for (int i = 0; motto[i] != '\0'; i = i + 1) {
+        if (motto[i] >= 'a' && motto[i] <= 'z') {
+            motto[i] = (char)(motto[i] - 'a' + 'A');
         }
     }
-
-    printf("大写是 %s\n", word);
-
+    printf("换之后是 %s\n", motto);
     return 0;
 }

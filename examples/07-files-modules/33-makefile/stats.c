@@ -1,16 +1,21 @@
 #include "stats.h"
 
 struct ScoreSummary summarize(int* scores, int count) {
-    struct ScoreSummary result = {0, scores[0], 0.0};
+    int sum = 0;
+    for (int i = 0; i < count; i = i + 1) {
+        sum = sum + scores[i];
+    }
 
-    for (int i = 0; i < count; i++) {
-        result.sum += scores[i];
-        if (scores[i] > result.max) {
-            result.max = scores[i];
+    int max = scores[0];
+    for (int i = 1; i < count; i = i + 1) {
+        if (scores[i] > max) {
+            max = scores[i];
         }
     }
 
-    result.average = (double)result.sum / count;
-
-    return result;
+    struct ScoreSummary report;
+    report.sum = sum;
+    report.max = max;
+    report.average = (double)sum / count;
+    return report;
 }

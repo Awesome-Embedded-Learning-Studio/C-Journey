@@ -1,9 +1,9 @@
 ---
 title: "这个库对外承诺什么"
-description: "把每次都要重写的动态数组收进 list.h 和 list.c，用头文件写清每个函数收什么、交回什么、失败时怎么办，再照着它写出实现。"
+description: "立好一份 list.h，把库里每个函数的承诺说清楚：收什么、交回什么、失败时怎么办、调用的人要保证什么。"
 chapter: 34
 order: 34
-tags: [library, api-design]
+tags: [api-design]
 difficulty: beginner
 platform: host
 c_standard: 17
@@ -11,21 +11,21 @@ c_standard: 17
 
 # 这个库对外承诺什么
 
-这一章默认你会用指针、malloc 和 struct，你也会把程序分成几个源文件，头文件你也写过。这次你把这些零散的活收进一个小库：一个能装整数的动态数组。这一章你把五条声明一条条写出来，每个函数收的东西、交回的东西、失败时的办法，你都写清楚，你再照着它们把 list.c 补上，我再让一个 main 用上它。
+第 27 章写的 [grow.c](../../examples/06-pointers/27-malloc/grow.c) 有一样本事，整数来了多少个都装得下，容量放满了自己翻一倍。可是这个本事到了今天还锁在 main 里，读数的 scanf、扩容的 realloc、出错时的交代，全都挤在 main 的同一个函数里。隔壁的同学要是也想要一个能长大的列表，咱们把 grow.c 发过去的话，他接到手的是整个程序，想借的其实只有能装数的那一小块。
 
-## 每写一个新程序，我都要重写一遍
+您要是想让同学借起来顺手，就得把能长大的列表做成一件单独拿得走的东西。这样的一件东西就是库，一组打包好了的函数，配上一份说明用法的头文件。第七单元的 stats.h 其实已经当过一回这样的角色，main.c 靠它认得 summarize 的名号。名号定下来了，用的人才写得出调用，写的人手里也有了对照的单子，这样的作用 stats.h 那一回就起过了。到了第八单元，名号单换成了 list.h，咱们要立的就是它。
 
-你在[第 27 章](../06-pointers/27-malloc.md)里学会了用 malloc 按人数要内存。会变长的数组我写过很多遍：要装几个数，写代码的时候还不知道，放满了就再要一块更大的，把旧数搬了过去，再把旧地方还掉了。
+```bash
+cd ~/c-journey
+mkdir list
+cd list
+```
 
-这些行我每换一个程序都要重写一遍。写到第三遍的时候，我改了一处，另一处的旧代码没有跟着改，一个数就丢了。那天的调试花了我半个下午。
+## 库摆在门口的话，全写在头文件里
 
-这些活我只写一遍，收进了 list.h 和 list.c。以后我写新程序时，`#include "list.h"` 我就能用上它，跟我用 printf 一样。这一章要练的，是把这个小库对外答应的事写清楚。
+库对外开放的名号加承诺有一个统称叫接口，用库的人靠它知道有什么可用、怎么用，写库的人靠它兑现自己答应过的事。C 语言里能同时递到两边的文件，学过的只有头文件一种，所以接口的落点就是它，咱们要写的库一共五个函数，它们的承诺全写在 [list.h](../../examples/08-library/34-interface/list.h) 里。
 
-## 头文件里只写答应别人的事
-
-list.h 里我放了 struct list 的定义、五条函数声明，还有跟着每条声明的注释。函数体我一行都没写，因为这一章要练的是把答应的事写下来，代码我留给 list.c。
-
-struct list 里我留了三个成员。data 指着那块装数的内存，size 记着现在装了几个数，capacity 记的是容量，也就是这块地方眼下能装几个。三个成员是 list.c 自己的事，你写 main 的时候不用碰它们。
+请您把下面的全文敲进 list 目录里的 list.h，注释也一起带上了，因为承诺的正文就住在注释里：
 
 ```c
 #ifndef LIST_H
@@ -45,12 +45,14 @@ struct list {
 /*
  * 新建一个空列表。
  * 成功时交回一个指针，内存不够时交回 NULL。
+ * 交回来的列表归你管，用完要交给 list_free。
  */
 struct list* list_new(void);
 
 /*
- * 释放整个列表。
+ * 把列表整个还回去：data 那块内存和列表自己那块内存，一块还一次。
  * 传 NULL 进来什么也不做。
+ * 还过一次的列表不能再还第二次，指针也不能再拿去用。
  */
 void list_free(struct list* l);
 
@@ -58,6 +60,7 @@ void list_free(struct list* l);
  * 往末尾放一个数。l 不能是 NULL。
  * 成功时交回 1，失败时交回 0。
  * 失败时列表保持原样，原来的数一个都不动。
+ * 放进去的是 value 的一份拷贝，你那边改它不影响列表。
  */
 int list_push(struct list* l, int value);
 
@@ -76,152 +79,121 @@ int list_size(const struct list* l);
 #endif
 ```
 
-## 把失败写进声明
+头上的 `#ifndef LIST_H` 三行加末尾的 `#endif`，[讲头文件的那一章](../07-files-modules/32-headers.md) 里您见过它们，是头文件的 “门卫”，防的是头文件被包两次。list.h 里真正的正文是两组东西，一个 struct 的字段表，五条带分号的声明。声明管的是名号，[讲函数为什么要有的那一章](../04-functions/15-why-functions.md) 就立下了这个口径，到今天也还是原来的样子。名号上头的注释才是今天的主角，它们写的就是库对外答应的事。
 
-你调用 list_new 的时候不用给参数，它交回一个指向空列表的指针。它也有失败的时候：内存不够了，malloc 交回的是 NULL，list_new 也跟着交回了 NULL。调用的人拿到了 NULL，那就是内存不够了，列表就建不起来了。
+## struct list 的字段亮在明面上
 
-list_push 收你给的列表指针和一个 int，往末尾放进去了一个数。成功了就交回 1，失败了就交回 0，这时候列表原来的内容一个都不动，这一点我写进了注释。看到 0 的时候，调用的人可以换个时候再试，也可以就这样把列表释放了，不用猜里面是不是坏的。
+头文件里把字段表整个写了出来，data、size、capacity 三个成员都是明摆着的。C 语言里其实存在另一种写法，头文件里只留 `struct list;` 这样的名号，字段就不写了，行话把这样的结构体叫成不透明的，外面看得见的是名字，看不见的是里子。笔者拿一个只存指针、不碰字段的程序试过，只报名号的写法照样编得干干净净，指针类型声明是不需要见到字段表的。
 
-list_get 收你给的下标，下标是从 0 数起的，它交回对应位置上的数。下标越界的时候，它交回的是 0。这一点你得留意，因为 0 本身也是个能装进去的数。拿不准下标合不合法的时候，你问一句 list_size，你拿 index 跟它比一比。
+可是字段看不见的话，`sizeof(struct list)` 就写不了，`l->data` 这样的访问也通不过编译，您想看一眼 size 都得绕路。咱们把字段亮出来图的是实在，三个成员都是简单的东西，一个指针带两个 int 的组合，[讲结构体的那一章](../05-arrays-text/23-structs.md) 里您就认得了。后面进 list.c 的时候，用的也是同一张字段表。代价倒是真的，编译器不拦 `l->size` 这样的访问，谁能碰谁不能碰的边界，靠的是字段表上头那句注释：“三个成员由 list.c 维护，调用的人通过下面的函数使用列表。”把别碰两个字写在明面上的办法，是写库的人选的立场。
 
-你调用 list_size 的时候，它交回列表里现在装了几个数，空列表交回的是 0。
+## 把承诺摆进一张表里
 
-list_free 收你给的列表指针，把整个列表还掉了。它允许你传 NULL 进来，遇到 NULL 就什么也不做。我把这一点写进了注释，是想让调用的人清理时少写一个判断。
+五个函数的承诺散在注释里，咱们把它们收拢成一张表，看起来就清楚了。表格的每一列都是承诺的一部分：收什么是调用的人要递进来的，交回是函数 `return` 出去的，失败一列写的是事情不顺利时函数的行为，最后一列写的是调用的人欠下的保证。
 
-list_push、list_get、list_size 都要求你传进来的列表指针不是 NULL，我把这一点也写进了注释。传错了 NULL，出事的是你自己的程序。
+| 函数 | 收什么 | 交回什么 | 失败时怎么办 | 调用的人要保证什么 |
+| --- | --- | --- | --- | --- |
+| `list_new` | 什么都不收 | 建好的列表的指针 | 内存不够时交回 `NULL` | 查过 `NULL` 才往下用，用完交给 `list_free` |
+| `list_free` | 列表的指针 `l` | 什么都不交回 | 传 `NULL` 进来什么也不做 | 一份列表只还一次，还过的指针不再用 |
+| `list_push` | `l` 和要放的数 `value` | 成功交回 1，失败交回 0 | 交回 0，列表保持原样 | `l` 不是 `NULL` |
+| `list_get` | `l` 和下标 `index` | 第 `index` 个数 | 越界时交回 0，下标是不是守在范围内，得由调用的人自己上心 | `l` 不是 `NULL` |
+| `list_size` | `l` | 现在装了几个数 | 没有失败的情形 | `l` 不是 `NULL` |
 
-list_get 和 list_size 的参数写成 `const struct list*`，意思是它们答应不改你传进来的列表。`list_get` 和 `list_size` 的声明都这么写。你往函数里传列表的时候，编译器会替你检查它有没有改。
+参数的类型里也藏着承诺，您回头看看 [讲指针参数的那一章](../06-pointers/26-pointer-parameters.md) 讲过的 `const`。`list_get` 和 `list_size` 收的是 `const struct list*`，答应的是只读不动。`list_push` 的 `l` 前头没有 `const`，因为它要的就是改列表。承诺不只是写在注释里的话，签名里也写了一份，看签名就能把只读的函数认出来。
 
-## 接口就是承诺
+## list_push 的成败，走的是返回值
 
-头文件写完了，我拿它当整个小库的说明。调用的人只打开 list.h，不用去翻 list.c 的代码。他看到了五个函数名，每个函数收什么、交回什么、失败长什么样，就能把程序写出来了。
+放一个数怎么会失败呢？列表放满了的时候，`list_push` 得申请一块更大的内存，把旧的数搬过去，而申请内存这件事是可能落空的，[讲申请内存的那一章](../06-pointers/27-malloc.md) 里咱们就见过 malloc 落空的样子，查的就是返回的 `NULL`。失败的可能性是真实存在的，函数得有一个报失败的办法，`list_push` 选的通道是返回值：放进去了交回 1，没放进去的时候交回 0。
 
-这些注释也管着我。list.c 里怎么写随我，只要注释里说了失败时列表保持原样，我就得让 list_push 在换内存失败的时候把列表原样留着。头文件答应了什么，实现就得做到什么，做不到的时候就得改注释，不许让两边的说法对不上。
+grow.c 的失败处理在咱们眼里是照着 main 的身份写的，打印了一句提示，接着就执行了 `return 1;`，整个程序当场收了场。库没有这样的特权，因为用库的程序各有各的打算，有的想存了数再退，而有的想腾出内存再试一回。收不收场、怎么收的事，得由调用的人定。库能做的只有把结果如实报出去，0 交回来的意思就是那句“没放进去”。
 
-## 照着承诺写 list.c
+注释里还有一句值得咱们念一念：“失败时列表保持原样，原来的数一个都不动。”咱们收到 0 的时候，手里还是一份完好的列表，再放一回是行的，就此放弃也是行的，列表不会因为一次失败的 push 就坏了。
 
-轮到我写 list.c 了。我把 struct list 里的三个成员用上，把五条声明一条条写成了函数。新建时我要了两块内存：一块放 struct list，一块放装数的数组。我把容量定成了 4，放满了就翻倍。
+## list_get 越界时交回 0，代价写在承诺里
 
-翻倍的时候，我另要一块更大的，把旧数搬了过去，再把旧地方还掉了。malloc 交回 NULL 的时候，我就交回 0，这时候列表还好好的，size 和 capacity 都还是原来的样子。
+`list_get` 的签名是 `int list_get(const struct list* l, int index)`，交回的东西是一个数，而数是 int 类型的，越界的时候函数也得交回一个 int，0 就是这样来的。您得留意，0 也是合法的数，列表里第 2 个数存的就是 0 的时候，`list_get(l, 2)` 交回的是 0，`list_get(l, 99)` 交回的也是 0，两种情形在返回值上就分不开了。
 
-```c
-#include "list.h"
+这个代价谁付？调用的人付。守下标的牌子得立在访问的前头，[讲越界的那一章](../05-arrays-text/21-out-of-bounds.md) 立下的习惯一个字不用改：访问以前拿 `list_size` 问过了大小，循环的下标比 size 小，越界的读法就不会发生。别的路其实存在，[讲输出参数的那一章](../06-pointers/26-pointer-parameters.md) 的办法能把数和成败分开交，可是咱们手上的库没走这样的路，调用的时候少递一个参数，代价换来的是省事，越界交回 0 的条件也早就写进注释里了，读到的人就知道规则，剩下的就是照办。
 
-#include <stdlib.h>
+## 承诺里写着调用的人得保证什么
 
-#define LIST_INITIAL_CAPACITY 4
+表格的最后一列攒起来是几件具体的事，咱们凑一份给调用的人的单子放在这儿：
 
-struct list* list_new(void) {
-    struct list* l = malloc(sizeof(struct list));
-    if (l == NULL) {
-        return NULL;
-    }
+- 递给 `list_push`、`list_get`、`list_size` 的 `l` 不能是 `NULL`。承诺里写明了不能，意思就是库不替您查，真传了 `NULL` 进去，函数一读 `l->size` 就是解引用了一个什么都不指的指针（`NULL` 本身是 [讲地址的那一章](../06-pointers/24-addresses.md) 交到您手上的），后果没有定义。`list_free` 倒是查的，传 `NULL` 什么也不做，这条也写在承诺里了。
+- 您接过 `list_new` 交回来的指针，查过 `NULL` 才往下用。内存不够时它交回的是 `NULL`，跟第 27 章 malloc 后头那个 if 是同一个道理，查的动作从 malloc 挪到了 `list_new` 上而已。
+- `list_free` 之后那个指针就悬着了，名字是第 27 章起好的，叫的是 “悬着的指针”。内存还出去了，指针手里的地址还在，再拿它去 get、去 push、去还第二次的话，都是往已经不归您的格子里伸手。
 
-    l->data = malloc(LIST_INITIAL_CAPACITY * sizeof(int));
-    if (l->data == NULL) {
-        free(l);
-        return NULL;
-    }
+::: warning 还过的指针，一个动作都别再有
+`list_free(l)` 跑完了以后，`l` 里的地址就没有主人了，您再 `list_free(l)` 一次、再 `list_get(l, 0)` 一次，编译的时候一个字都不吭，跑起来是 [讲内存用错的那一章](../06-pointers/28-memory-bugs.md) 的客人。您用完就把指针置成 `NULL`，第 27 章的收尾习惯在列表上照用就是了。
+:::
 
-    l->size = 0;
-    l->capacity = LIST_INITIAL_CAPACITY;
-    return l;
-}
+一份列表由建它的人还，`list_new` 注释里归您管、用完要交回来的话说的就是这件事。归属的细则还有 [讲谁负责释放的那一章](35-ownership.md) 整章的展开，接口这一层记一句话就够用了，谁建的谁还。
 
-void list_free(struct list* l) {
-    if (l == NULL) {
-        return;
-    }
+## 一行 main 的小程序，试试头文件立不立得住
 
-    free(l->data);
-    free(l);
-}
-
-int list_push(struct list* l, int value) {
-    if (l->size == l->capacity) {
-        int new_capacity = l->capacity * 2;
-        int* bigger = malloc((size_t)new_capacity * sizeof(int));
-        if (bigger == NULL) {
-            return 0;
-        }
-
-        for (int i = 0; i < l->size; i++) {
-            bigger[i] = l->data[i];
-        }
-
-        free(l->data);
-        l->data = bigger;
-        l->capacity = new_capacity;
-    }
-
-    l->data[l->size] = value;
-    l->size++;
-    return 1;
-}
-
-int list_get(const struct list* l, int index) {
-    if (index < 0 || index >= l->size) {
-        return 0;
-    }
-
-    return l->data[index];
-}
-
-int list_size(const struct list* l) {
-    return l->size;
-}
-```
-
-## 让 main 用一下
-
-声明和实现都齐了，我得让一个程序真的用上它。main 里我建了一个列表，往里放了两个数，把数印了出来，最后把列表释放了。
+头文件是写给两拨人看的，编译器认不认这样的写法，咱们得让它自己过一遍手。请您另敲一个文件存成 try_compile.c，整个程序就一行正经的 main：
 
 ```c
-#include <stdio.h>
-
 #include "list.h"
 
 int main(void) {
-    struct list* numbers = list_new();
-    if (numbers == NULL) {
-        printf("列表没建起来。\n");
-        return 1;
-    }
-
-    if (list_push(numbers, 42) == 0 || list_push(numbers, 7) == 0) {
-        printf("有数没能放进去。\n");
-        list_free(numbers);
-        return 1;
-    }
-
-    printf("列表里现在有 %d 个数\n", list_size(numbers));
-
-    for (int i = 0; i < list_size(numbers); i++) {
-        printf("第 %d 个是 %d\n", i, list_get(numbers, i));
-    }
-
-    list_free(numbers);
     return 0;
 }
 ```
 
-三个文件我都放在仓库里了：[list.h](../../examples/08-library/34-interface/list.h)、[list.c](../../examples/08-library/34-interface/list.c)、[main.c](../../examples/08-library/34-interface/main.c)。你把它们放在同一个目录里，照着下面的命令编。
+main 里的一行 `return 0` 就是全部了，五个函数咱们一个都不调，要验的是头文件本身，掺了别的反而说不清。`#include "list.h"` 的引号写法照的是第 32 章的规范，带引号的名号在本目录里找，list.h 就在您手边。编译用的命令是 [讲一次编译多个文件的那一章](../07-files-modules/31-multiple-files.md) 里教过的 `-c`，干的活儿是只编不链接。
 
-```bash
-gcc -std=c17 -Wall -Wextra list.c main.c -o list_demo
-./list_demo
+```terminal 只编不链接
+$ gcc -std=c17 -Wall -Wextra -c try_compile.c
 ```
 
-```text
-列表里现在有 2 个数
-第 0 个是 42
-第 1 个是 7
+零警告的编译就这么过了，您眼前的屏幕安安静静的。目录里多了 try_compile.o：
+
+```terminal -c 交出来的东西
+$ ls try_compile.o
+try_compile.o
 ```
 
-输出里印出了 2，说明两个数都放进去了。下标 0 上放的是 42，下标 1 上放的是 7，跟我放进去的顺序一样。
+头文件自己立住了。眼下的目录里没有 list.c，链接是没法做的，`-c` 把链接摘了出去，验的就是没有实现时头文件也站得住。其实直接链接也过得去，因为 try_compile.c 咱们一个函数都没调，声明干的只是报名号的活儿，报过的名号不欠正文，链接器自然就没有可要的东西了。笔者的意思是，这回的零警告比平时值钱，五条声明的名号、参数、交回类型全都没有写岔。
 
-main 里我查了 list_new 交回的 NULL，也查了 list_push 的返回值。两处检查都照着头文件里的失败说明来写。内存不够的时候，程序会走进我写好的失败分支，它就不会接着往下乱走了。
+名号报过了，要是真调用一下呢？请您再敲一个文件存成 try_call.c：
 
-你的库现在能新建列表了。你往里放数，它按位置把数交回给你，用完你把它释放掉。list_new 和 list_push 从 malloc 那儿借来的内存，list_free 干的就是还回去这件事。这一章只走到了还这一步，来龙去脉我还没有细看。
+```c
+#include "list.h"
 
-下一章我们跟着 malloc 和 free 的调用走一遍，陪你一条条对清楚：谁借的，谁还的，什么时候还的，还早了会出什么事。
+int main(void) {
+    struct list* l = list_new();
+    list_free(l);
+    return 0;
+}
+```
+
+您编它照样是零警告，声明把名号报齐了，编译器够用了。链接就过不去了：
+
+```terminal 链接的时候露了馅
+$ gcc -std=c17 -Wall -Wextra try_call.c -o try_call
+/usr/bin/ld: /tmp/cc2QoEKY.o: in function `main':
+try_call.c:(.text+0xd): undefined reference to `list_new'
+/usr/bin/ld: try_call.c:(.text+0x1d): undefined reference to `list_free'
+collect2: error: ld returned 1 exit status
+```
+
+报错的嗓子和 [讲多个文件的那一章](../07-files-modules/31-multiple-files.md) 里漏递 stats.o 是同一家族的，领头的还是 `/usr/bin/ld`，`/tmp` 里那串字符是临时的，它的样子每台机器、每一回都不一样。名号编译器是见过了，正文倒是还没有，链接器就把话挑明了。咱们到了这一步，实证摆齐了，头文件是立住了，承诺还只是写下来的话，能兑现它们的代码一行都还没有。
+
+::: tip 以后想验一个头文件
+照 try_compile 的方子来，一行 main 的程序包住它，`gcc -std=c17 -Wall -Wextra -c` 敲下去就有了答案，零警告就是立住了。实现还没写的时候，这个方子能帮您把接口里的大小毛病都在编译的时候就揪出来，链接的事一概不用等。
+:::
+
+## 给只装 double 的列表写一份接口
+
+眼下的列表只装 int，成绩之外还有小数的场合呢？请您照着 list.h 的样子，给一个只装 `double` 的列表写接口：声明和注释就够了，函数体的部分一个字都不写，函数名换上 d 开头的（`dlist_new` 这样的），存进一个叫 ex1_dlist.h 的文件。写完配一个只有一行 main 的 ex1_try.c 把它包进去，`gcc -std=c17 -Wall -Wextra -c ex1_try.c` 敲下去见到的是零警告，接口就算立住了。写的时候留意 `dlist_get`：0.0 在 double 的列表里同样是合法的数，越界交回 0.0 的代价，请在注释里跟调用的人交代清楚。
+
+::: details 参考答案
+答案的文件是 [ex1_dlist.h](../../examples/08-library/34-interface/ex1_dlist.h) 和 [ex1_try.c](../../examples/08-library/34-interface/ex1_try.c)，您写完可以对照着比一比。五个函数把 `int` 换成 `double`、名字加上 d 前缀就齐了，字段表里的指针也跟着换成 `double*`。`dlist_get` 的注释里多写了那句交代：0.0 也可能是列表里合法的数，分不出它是数还是越界的信号，下标得由调用的人守住。ex1_try.c 编出来的样子跟 try_compile 那回一样，零警告地过了编译，屏幕上安安静静的。
+
+```terminal 练习的验收
+$ gcc -std=c17 -Wall -Wextra -c ex1_try.c
+```
+:::
+
+承诺表上的五条到眼下一条都还没兑现，您往列表里放一个数都放不进去，缺的正是把承诺做成事的 list.c。

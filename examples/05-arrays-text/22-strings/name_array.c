@@ -2,11 +2,9 @@
 
 int main(void) {
     char name[8] = "Li Lei";
-    char nickname[] = "Xiao Lan";
-
+    char city[] = "Hangzhou";
     printf("名字：%s\n", name);
-    printf("外号：%s\n", nickname);
-    printf("sizeof(name) 是 %zu，sizeof(nickname) 是 %zu\n", sizeof(name), sizeof(nickname));
-
+    printf("城市：%s\n", city);
+    printf("name 占 %zu 个字节，city 占 %zu 个字节\n", sizeof(name), sizeof(city));
     return 0;
 }

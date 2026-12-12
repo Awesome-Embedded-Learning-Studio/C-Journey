@@ -1,77 +1,104 @@
 ---
-title: "C-Journey"
-description: "面向第一次学习编程的读者的 C 语言教程。"
+title: C-Journey
+description: 写给第一次学编程的人的 C 语言教程
 ---
 
 # C-Journey
 
-这是一套从第一次编程开始的 C 语言教程。我们一起学习怎样把问题写成程序，逐步理解程序是怎样运行的，再把学到的知识用于可以测试、维护和交付的程序与库。
+程序跑完的那一刻，屏幕上的成绩就没了，您想再算一次，就得重新把数据敲一遍了。改了一行代码，编译器报出来的错却不知道该从哪一行读起。第一次学编程的人差不多都会在这里停一下，这本教程就是从这些地方写起的。
 
-全书分了八个单元，每个单元写了四到五章。你只要会用电脑就能开始，别的编程语言你可以不懂。
+这本教程写给第一次学编程的您，不用任何底子的人也能跟上，咱们从第一个能跑的程序起步，一路走到书的第 38 章。到时候您会交出一个自己的小库 list，其实就是一个能长大的整数列表，它带着自己的测试、README 和示例，一条 make 命令就把 21 项检查全跑一遍了。
 
-## 准备
+## 动手之前的准备
 
-- [在 WSL2 里装好工具链](setup/wsl2.md)
-- [装不上 WSL 时用 MSYS2](setup/msys2.md)
+书里的命令都在一台装好了工具的电脑上跑，所以动手写代码之前，您得把工具装好。最顺的一条路是 Windows 里的 WSL2（Ubuntu 24.04），照着[《把工具装好》](setup/wsl2.md)走一遍就装好了。装不上 WSL 的机器走的是另一条路，咱们把它写成了[《装不上 WSL 就用 MSYS2》](setup/msys2.md)。
 
-## 走进第一个程序
+书里的示例和练习答案也都放在 GitHub 仓库 [Awesome-Embedded-Learning-Studio/C-Journey](https://github.com/Awesome-Embedded-Learning-Studio/C-Journey) 的 `examples/` 文件夹里，后面每章要照着敲的文件您都在那里找得到。您用 `git clone` 把仓库拉下来就能拿到，还没接触过 git 的话，在仓库页面上下载 ZIP 也是一样的。
 
-- [第 1 章 从一个能跑的程序开始](01-first-program/01-start-with-a-program.md)
-- [第 2 章 改一行，再运行一次](01-first-program/02-edit-and-run-again.md)
-- [第 3 章 出错的时候从哪里读起](01-first-program/03-read-the-error.md)
-- [第 4 章 编译器替你做了哪些事](01-first-program/04-what-gcc-does.md)
+## 咱们怎么学
 
-## 用数据表达问题
+学这本教程其实只有一个办法，就是咱们一起把每章的代码亲手敲出来跑一遍，然后照着章末的练习改一改，看看结果跟着变了没有。每道练习都给了输入和预期的输出，答案收在正文的折叠块里，做完了再展开对一下。每个单元的末尾有一组自查，帮您确认这一单元真的过了手。
 
-- [第 5 章 变量是一个有名字的格子](02-data/05-variables.md)
-- [第 6 章 类型决定这个格子装什么](02-data/06-types.md)
-- [第 7 章 表达式与运算顺序](02-data/07-expressions.md)
-- [第 8 章 把数据读进来](02-data/08-scanf.md)
-- [第 9 章 输入不对就停下](02-data/09-check-input.md)
+书里的每一段输出都出自同一套环境，那套环境是 Windows 加 WSL2 里的 Ubuntu 24.04，编译器用的是 gcc 13.3.0，编辑器用的是 VS Code。走 WSL 加 Ubuntu 路线的，按书里的命令敲，输出和书上是逐字对得上的。走 MSYS2 路线的读者，编译器的提示文字可能差几个字，认报错的结构就好，程序算出来的数是一样的。碰运气的数（没存过值的格子、越界读出来的东西）书里都交代了，咱们哪一回都不敢担保。
 
-## 让程序作出选择并重复工作
+## 单元一　走进第一个程序
 
-- [第 10 章 让程序分岔](03-control/10-if-else.md)
-- [第 11 章 条件里的常见写法](03-control/11-conditions.md)
-- [第 12 章 重复做同一件事](03-control/12-while.md)
-- [第 13 章 计数循环](03-control/13-for.md)
-- [第 14 章 循环的边界](03-control/14-loop-bounds.md)
+咱们从屏幕上冒出来的第一行输出写起，让您亲手编译出第一个程序，再跑一遍看看屏幕上出了什么。跑起来之后您改一行代码再跑一遍，输出就跟着变了，出了错从报错信息的哪一行读起，编译器在这中间替您做的那些事，书里也安排了专门的一章。
 
-## 用函数组织处理过程
+- [《从一个能跑的程序开始》](01-first-program/01-start-with-a-program.md)
+- [《改一行，再运行一次》](01-first-program/02-edit-and-run-again.md)
+- [《出错的时候从哪里读起》](01-first-program/03-read-the-error.md)
+- [《编译器替您做了哪些事》](01-first-program/04-what-gcc-does.md)
 
-- [第 15 章 为什么要写函数](04-functions/15-why-functions.md)
-- [第 16 章 参数与返回值](04-functions/16-parameters.md)
-- [第 17 章 变量的作用范围](04-functions/17-scope.md)
-- [第 18 章 一次只检查一个函数](04-functions/18-check-one-function.md)
-- [第 19 章 把已有程序改成函数版](04-functions/19-refactor.md)
+## 单元二　用数据表达问题
 
-## 处理一组数据和文字
+程序算出来的数总得有个地方放着，这个地方就是变量，一个有名字的格子，类型决定格子装什么，运算的顺序归表达式管。数据从键盘读进来靠的是 scanf，读进来的东西不对，程序就得停下来了，这个判断咱们到时候亲手写。
 
-- [第 20 章 一组同类型的值](05-arrays-text/20-arrays.md)
-- [第 21 章 下标越界](05-arrays-text/21-out-of-bounds.md)
-- [第 22 章 字符串是字符数组](05-arrays-text/22-strings.md)
-- [第 23 章 一条记录几个字段](05-arrays-text/23-structs.md)
+- [《变量是一个有名字的格子》](02-data/05-variables.md)
+- [《类型决定这个格子装什么》](02-data/06-types.md)
+- [《表达式与运算顺序》](02-data/07-expressions.md)
+- [《把数据读进来》](02-data/08-scanf.md)
+- [《输入不对就停下》](02-data/09-check-input.md)
 
-## 理解地址、对象与动态内存
+## 单元三　让程序作出选择并重复工作
 
-- [第 24 章 地址是什么](06-pointers/24-addresses.md)
-- [第 25 章 指针指向数组](06-pointers/25-pointer-and-array.md)
-- [第 26 章 指针做参数](06-pointers/26-pointer-parameters.md)
-- [第 27 章 需要多少就申请多少](06-pointers/27-malloc.md)
-- [第 28 章 内存用错的样子](06-pointers/28-memory-bugs.md)
+考了 95 分和考了 59 分，走的路其实不一样，这一单元教您让程序学会分岔和重复，分岔的事交给 if-else，重复的活交给 while 和 for。循环的起点差了一个数，结果就全变了，所以边界上的每个值都不能含糊。
 
-## 保存数据并组织多个源文件
+- [《让程序分岔》](03-control/10-if-else.md)
+- [《条件里的常见写法》](03-control/11-conditions.md)
+- [《重复做同一件事》](03-control/12-while.md)
+- [《计数循环》](03-control/13-for.md)
+- [《循环的边界》](03-control/14-loop-bounds.md)
 
-- [第 29 章 把数据写进文件](07-files-modules/29-files-write.md)
-- [第 30 章 读文件时要检查什么](07-files-modules/30-files-read.md)
-- [第 31 章 把程序分成多个源文件](07-files-modules/31-multiple-files.md)
-- [第 32 章 头文件里放什么](07-files-modules/32-headers.md)
-- [第 33 章 一次编译多个文件](07-files-modules/33-makefile.md)
+## 单元四　用函数组织处理过程
 
-## 把程序中的能力整理成库
+同一段代码在程序里出现了三回，第四回就该交给函数了。把成段的代码整理成函数，就是这一单元要做的事，参数和返回值是函数跟外界打交道的地方，变量的作用范围有自己的边界。检查的时候咱们一次只查一个函数，已有的程序也能照着改成函数版。
 
-- [第 34 章 这个库对外承诺什么](08-library/34-interface.md)
-- [第 35 章 谁负责释放](08-library/35-ownership.md)
-- [第 36 章 给数据结构写测试](08-library/36-tests.md)
-- [第 37 章 让另一个程序用它](08-library/37-static-library.md)
-- [第 38 章 交出一个能用的小库](08-library/38-deliver.md)
+- [《为什么要写函数》](04-functions/15-why-functions.md)
+- [《参数与返回值》](04-functions/16-parameters.md)
+- [《变量的作用范围》](04-functions/17-scope.md)
+- [《一次只检查一个函数》](04-functions/18-check-one-function.md)
+- [《把已有程序改成函数版》](04-functions/19-refactor.md)
+
+## 单元五　处理一组数据和文字
+
+一门课三十个人的成绩，总不能起三十个变量名吧，其实数组一个名字就装下了，这一单元带您把一组数据和文字处理顺。字符串不过是字符数组，一条记录的几个字段收进结构体，下标越界是最常见的错误之一，也有它自己的一章。
+
+- [《一组同类型的值》](05-arrays-text/20-arrays.md)
+- [《下标越界》](05-arrays-text/21-out-of-bounds.md)
+- [《字符串是字符数组》](05-arrays-text/22-strings.md)
+- [《一条记录几个字段》](05-arrays-text/23-structs.md)
+
+## 单元六　理解地址、对象与动态内存
+
+数组开了 10 个格子，第 11 个数据就装不下了。内存不够了，咱们要多少就申请多少，靠的是动态内存，这一单元讲的就是它。指针是从地址讲起的，它指着数组里的元素，做参数能把结果带回调用的一方，内存用错了长什么样，也有一章给您看。
+
+- [《地址是什么》](06-pointers/24-addresses.md)
+- [《指针指向数组》](06-pointers/25-pointer-and-array.md)
+- [《指针做参数》](06-pointers/26-pointer-parameters.md)
+- [《需要多少就申请多少》](06-pointers/27-malloc.md)
+- [《内存用错的样子》](06-pointers/28-memory-bugs.md)
+
+## 单元七　保存数据并组织多个源文件
+
+数据想关了程序还在，咱们就得把它写进文件，这一单元教的就是这件事，写出来的文件在终端里亲眼看得见。程序大了就得分成多个源文件，头文件里放对外的声明，多个文件的一次编译交给 makefile。至于读文件的时候该检查哪些地方，书里为它单独写了一章。
+
+- [《把数据写进文件》](07-files-modules/29-files-write.md)
+- [《读文件时要检查什么》](07-files-modules/30-files-read.md)
+- [《把程序分成多个源文件》](07-files-modules/31-multiple-files.md)
+- [《头文件里放什么》](07-files-modules/32-headers.md)
+- [《一次编译多个文件》](07-files-modules/33-makefile.md)
+
+## 单元八　把程序中的能力整理成库
+
+学到这儿了，您手里已经攒下一个能长大的整数列表了，同学开口向您要的就是它，这一单元就帮您把它收成一个库交出去。库对外承诺的事写在头文件里，释放内存的责任分给谁、测试怎么一项一项地写，各有各的一章，最后咱们把它编成静态库，另一个程序拿去就能用了。
+
+- [《这个库对外承诺什么》](08-library/34-interface.md)
+- [《谁负责释放》](08-library/35-ownership.md)
+- [《给数据结构写测试》](08-library/36-tests.md)
+- [《让另一个程序用它》](08-library/37-static-library.md)
+- [《交出一个能用的小库》](08-library/38-deliver.md)
+
+## 学完之后的路
+
+您把三十八章走完，C 的底子就打下了。再往深处走的两个 C 专题已经定了名字，一个讲的是对象与内存，一个讲的是编译与链接，两个都还在规划的路上。想接着学现代 C++ 的，可以去 tamcpp 的《Awesome Modern C++》卷一，那套书接的就是 C 打下的底子。

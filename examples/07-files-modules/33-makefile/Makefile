@@ -7,7 +7,7 @@ main.o: main.c stats.h
 stats.o: stats.c stats.h
 	gcc -std=c17 -Wall -Wextra -c stats.c
 
-.PHONY: clean
-
 clean:
-	rm -f main.o stats.o stats
+	rm -f *.o stats
+
+.PHONY: clean

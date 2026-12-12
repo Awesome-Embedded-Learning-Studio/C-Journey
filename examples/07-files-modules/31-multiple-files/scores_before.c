@@ -1,42 +1,26 @@
 #include <stdio.h>
 
-#define MAX_SCORES 100
-
 int main(void) {
-    FILE* fp = fopen("numbers.txt", "r");
-
-    if (fp == NULL) {
-        printf("打不开 numbers.txt\n");
-        return 1;
-    }
-
-    int scores[MAX_SCORES];
-    int count = 0;
-
-    while (count < MAX_SCORES && fscanf(fp, "%d", &scores[count]) == 1) {
-        count++;
-    }
-
-    fclose(fp);
-
-    if (count == 0) {
-        printf("numbers.txt 里一个数也没读到\n");
-        return 1;
-    }
+    int scores[] = {72, 95, 60, 88, 45, 79, 91, 63, 87, 50};
+    int count = 10;
 
     int sum = 0;
-    int best = scores[0];
-
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < count; i = i + 1) {
         sum = sum + scores[i];
-        if (scores[i] > best) {
-            best = scores[i];
+    }
+
+    int max = scores[0];
+    for (int i = 1; i < count; i = i + 1) {
+        if (scores[i] > max) {
+            max = scores[i];
         }
     }
 
-    double mean = (double)sum / count;
+    double average = (double)sum / count;
 
-    printf("总分 %d，最高分 %d，平均分 %.2f\n", sum, best, mean);
-
+    printf("人数：%d\n", count);
+    printf("总分：%d\n", sum);
+    printf("最高分：%d\n", max);
+    printf("平均分：%.1f\n", average);
     return 0;
 }

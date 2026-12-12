@@ -1,9 +1,9 @@
 ---
 title: "指针指向数组"
-description: "让一个指针指向数组开头，用它取值、求和，量一量加一跨过几个字节，说清它和下标是同一种写法。"
+description: "解释指针加 1 走过多远，用指针遍历数组，说出数组交给函数以后长度为什么丢了。"
 chapter: 25
 order: 25
-tags: [pointers, arrays]
+tags: [pointers]
 difficulty: beginner
 platform: host
 c_standard: 17
@@ -11,224 +11,237 @@ c_standard: 17
 
 # 指针指向数组
 
-上一章你声明过指针，用 `&` 取过变量的地址，用 `*` 读过指针指着的格子。这一章我把指针挪到数组头上：`int a[4]` 开出来的一排 int 挨着放，`int* p = a;` 里的 p 就指到了头一格。
+[讲地址的那一章](24-addresses.md)收尾的时候留了半句话，说 p + 1 一步跨过的就不止 1 个字节了。那到底是几呢？猜是猜不出来的，咱们把它印出来看一眼。试验的材料是现成的：数组的格子是一格挨一格排下去的，p 指到的是排头，p + 1 落到了哪儿，一印就现出来了。
 
-这一章你拿一个指针把数组从头走到尾，你会量出加一跨过几个字节，你也会看见 `p[2]` 和 `*(p + 2)` 落在同一格上。
+pointer-array 是本章的家。上一章收了工以后，咱们手里的终端还停在 addresses 里，所以回程的头三行单独写出来，省得您回手一敲，pointer-array 就建到了 addresses 的里面去。
 
-你每跑一次，拿到的地址都不一样，你跑出来的数字和我的对不上，是正常的。
+```bash
+cd ~/c-journey
+mkdir pointer-array
+cd pointer-array
+```
 
-## 数组名就是头一格的地址
+## 数组名是头一个格子的地址
 
-我开一个装四个 int 的数组，把 a、`&a[0]` 和 p 三个地址都印了出来。`int* p = a;` 右边的 `&` 我没有写，p 拿到的还是头一格的位置。
+数组的名字在 C 语言里是个多面手，站进 %p 的位置的时候，交出来的是排头的地址。请您敲进 [array_address.c](../../examples/06-pointers/25-pointer-and-array/array_address.c)：
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int a[4] = {10, 20, 30, 40};
-    int* p = a;
+    int scores[5] = {78, 92, 85, 66, 41};
 
-    printf("a 从 %p 开始\n", (void*)a);
-    printf("&a[0] 是 %p\n", (void*)&a[0]);
-    printf("p 里装的是 %p\n", (void*)p);
-    printf("a 和 &a[0] 相等吗：%s\n", a == &a[0] ? "相等" : "不相等");
-
+    printf("scores     交出来的是 %p\n", (void*)scores);
+    printf("&scores[0] 交出来的是 %p\n", (void*)&scores[0]);
+    printf("&scores[1] 交出来的是 %p\n", (void*)&scores[1]);
+    printf("sizeof 量整排量的是 %zu 个字节\n", sizeof(scores));
     return 0;
 }
 ```
 
-整个文件我存成了 [array_address.c](../../examples/06-pointers/25-pointer-and-array/array_address.c)，你编出来跑一遍：
-
-```bash
-gcc -std=c17 -Wall -Wextra array_address.c -o array_address
-./array_address
+```terminal 编译并运行，跑两回
+$ gcc -std=c17 -Wall -Wextra array_address.c -o array_address
+$ ./array_address
+scores     交出来的是 0x7ffc5cf6f870
+&scores[0] 交出来的是 0x7ffc5cf6f870
+&scores[1] 交出来的是 0x7ffc5cf6f874
+sizeof 量整排量的是 20 个字节
+$ ./array_address
+scores     交出来的是 0x7ffe1eef6080
+&scores[0] 交出来的是 0x7ffe1eef6080
+&scores[1] 交出来的是 0x7ffe1eef6084
+sizeof 量整排量的是 20 个字节
 ```
 
-```text
-a 从 0x7ffeb3630ff0 开始
-&a[0] 是 0x7ffeb3630ff0
-p 里装的是 0x7ffeb3630ff0
-a 和 &a[0] 相等吗：相等
-```
+头两行印的是同一个数：数组名 scores 站进 %p 的位置，交出来的地址跟 &scores[0] 是同一个，排头住的正是 scores[0]，数组名指的就是它。第三行的 &scores[1] 比 &scores[0] 大 4，一个 int 占的是 4 个字节，第二格的编号比第一格的晚 4，跟 &age 和它的邻居是一个排法。笔者跑了两回，回回差的是 4，开头的一串倒是回回换的，缘由还是上一章说过的地址随机化。
 
-我印出来的三行地址一模一样。数组名 a 进了表达式以后，编译器会把它换成头一个元素的地址，交出来的就是一个指着 `a[0]` 的指针，p 接住的正是它。
+末一行的 20，笔者拿它当要紧的证人：sizeof 量的是整排，整排的 20 个字节是 5 个 int 排出来的，数组名本身是算不上指针的。指针是装地址的变量，占的是 8 个字节，数组的身子里装的是 5 个成绩。不过数组名一进表达式，换上的就是排头的地址，%p 印它的时候，函数收它的时候，收到的都是排头的地址，所以数组名在大多数场合就是首元素的地址。sizeof 的位置是个例外，它量的是数组本身。&scores 也要提一句：&scores 指的是整排，&scores + 1 一步就跨过整排了。&scores[0] 指的是头一个格子，加 1 只跨过一格的宽度。您拿 %p 印它们，印出来的数倒是一模一样的。
 
-## p[2] 和 *(p + 2) 是同一格
+## p + 1 走过一个元素
 
-你拿到指针以后，取一个元素就有两种写法了。我用下标取一次，换成星号和加法又取了一次，再把 `a[2]` 印出来对了一遍。
+排头看清楚了，现在轮到 p 上场了。请您敲进 [pointer_step.c](../../examples/06-pointers/25-pointer-and-array/pointer_step.c)：
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int a[5] = {10, 20, 30, 40, 50};
-    int* p = a;
+    int scores[4] = {10, 20, 30, 40};
+    char word[4] = "abc";
+    int* p = scores;
+    char* q = word;
 
-    printf("a[2] 是 %d\n", a[2]);
-    printf("p[2] 是 %d\n", p[2]);
-    printf("*(p + 2) 是 %d\n", *(p + 2));
-
+    printf("p     是 %p\n", (void*)p);
+    printf("p + 1 是 %p\n", (void*)(p + 1));
+    printf("p + 2 是 %p\n", (void*)(p + 2));
+    printf("p + 3 是 %p\n", (void*)(p + 3));
+    printf("q     是 %p\n", (void*)q);
+    printf("q + 1 是 %p\n", (void*)(q + 1));
+    printf("q + 2 是 %p\n", (void*)(q + 2));
     return 0;
 }
 ```
 
-整个文件我存成了 [subscript_vs_star.c](../../examples/06-pointers/25-pointer-and-array/subscript_vs_star.c)，你还是那样编、那样跑：
-
-```bash
-gcc -std=c17 -Wall -Wextra subscript_vs_star.c -o subscript_vs_star
-./subscript_vs_star
+```terminal 编译并运行，跑两回
+$ gcc -std=c17 -Wall -Wextra pointer_step.c -o pointer_step
+$ ./pointer_step
+p     是 0x7ffe686249c0
+p + 1 是 0x7ffe686249c4
+p + 2 是 0x7ffe686249c8
+p + 3 是 0x7ffe686249cc
+q     是 0x7ffe686249d4
+q + 1 是 0x7ffe686249d5
+q + 2 是 0x7ffe686249d6
+$ ./pointer_step
+p     是 0x7ffd94093cc0
+p + 1 是 0x7ffd94093cc4
+p + 2 是 0x7ffd94093cc8
+p + 3 是 0x7ffd94093ccc
+q     是 0x7ffd94093cd4
+q + 1 是 0x7ffd94093cd5
+q + 2 是 0x7ffd94093cd6
 ```
 
-```text
-a[2] 是 30
-p[2] 是 30
-*(p + 2) 是 30
-```
+咱们看卡片，四个 p 是同一次运行里的：p 站的是排头，p + 1 大了 4，p + 2 大了 8，p + 3 大了 12，一步走的是 4 个字节。4 不是凑巧的数，int 的一个元素占的是 4 个字节，指针加 1 加的是“一个元素”的距离，int 的一步是 4 个字节。下面的三行是 char 的：q 站的是排头，q + 1 只大了 1，q + 2 大了 2，char 的一个元素占的是 1 个字节，加 1 走的就是 1 个字节。
 
-我印出来的三个数都是 30。编译器把 `p[2]` 算成了 `*(p + 2)`，下标只是指针算术的另一种写法，两种写法算的是同一个地址，读的也是同一格。
+笔者录下来的两回是两组数，开头的一串换了，每一步的距离倒是没变的。加 1 的单位既然是元素，加 2 加的就是两个元素，加 i 加的就是 i 个元素，回头算下标的时候用的正是它。char 指针的这套步子在[讲字符串的那一章](../05-arrays-text/22-strings.md)有现成的用处，收尾记号的循环换成指针写是 `for (char* p = s; *p != '\0'; p = p + 1)`，认得这个样子就够用了。
 
-你自己写 `a[2]`，编译器照样把它算成了 `*(a + 2)`。
+## *(p + i) 和 p[i] 是一回事
 
-## 加一跨过了几个字节
-
-指针加一挪的是整整一格，跨过几个字节由它指的类型定。我用 int 数组和 char 数组各试了一遍，把 p 和 p + 1 的地址都印了出来，然后把两个地址按字节减了一下。
+p + i 到的是哪个格子，拿 * 走进去取数就知道了。scores[i] 取的和 *(p + i) 取的是不是同一个，卡片一比就比出来了。请您敲进 [subscript_vs_star.c](../../examples/06-pointers/25-pointer-and-array/subscript_vs_star.c)：
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int a[4] = {10, 20, 30, 40};
-    int* pi = a;
-    char text[] = "abcd";
-    char* pc = text;
+    int scores[5] = {78, 92, 85, 66, 41};
+    int* p = scores;
 
-    printf("int 指针 pi 在 %p，pi + 1 在 %p\n", (void*)pi, (void*)(pi + 1));
-    printf("两个地址差 %td 个字节\n", (char*)(pi + 1) - (char*)pi);
-    printf("char 指针 pc 在 %p，pc + 1 在 %p\n", (void*)pc, (void*)(pc + 1));
-    printf("两个地址差 %td 个字节\n", (pc + 1) - pc);
-    printf("sizeof(int) 是 %zu，sizeof(char) 是 %zu\n", sizeof(int), sizeof(char));
-
-    return 0;
-}
-```
-
-整个文件我存成了 [pointer_step.c](../../examples/06-pointers/25-pointer-and-array/pointer_step.c)，你编出来跑一遍：
-
-```bash
-gcc -std=c17 -Wall -Wextra pointer_step.c -o pointer_step
-./pointer_step
-```
-
-```text
-int 指针 pi 在 0x7ffe920e01d0，pi + 1 在 0x7ffe920e01d4
-两个地址差 4 个字节
-char 指针 pc 在 0x7ffe920e01e3，pc + 1 在 0x7ffe920e01e4
-两个地址差 1 个字节
-sizeof(int) 是 4，sizeof(char) 是 1
-```
-
-你在两边都写加一，看到的 int 差是 4 个字节，char 差的是 1 个字节。为什么不一样？指针的加法以它指的元素为单位，加一就往前挪了一个元素。int 占了四个字节，它的一格就是四个字节，char 只占了一个字节，它的一格也就是一个字节。
-
-`sizeof(int)` 印出来的数是 4，和上面地址差的那个 4 对得上。地址差算的是字节数，指针加一跨的也是字节数，两边量的是同一件事。你想知道下一个元素落在哪，加一就够了，sizeof 那个乘法编译器已经做好了。
-
-## 拿指针把数组走一遍
-
-我写了两版求和的代码：一版用下标取数，另一版让指针一路走了下去。指针那版是这样的：
-
-```c
-#include <stdio.h>
-
-int main(void) {
-    int a[5] = {10, 20, 30, 40, 50};
-    int* p = a;
-    int total = 0;
-
-    for (int i = 0; i < 5; i++) {
-        total += *p;
-        p++;
+    for (int i = 0; i < 5; i = i + 1) {
+        printf("scores[%d] 是 %d，*(p + %d) 也是 %d\n", i, scores[i], i, *(p + i));
     }
-
-    printf("总和是 %d\n", total);
-
     return 0;
 }
 ```
 
-整个文件我存成了 [sum_pointer.c](../../examples/06-pointers/25-pointer-and-array/sum_pointer.c)，下标那版我存成了 [sum_index.c](../../examples/06-pointers/25-pointer-and-array/sum_index.c)。你两个都编出来再各跑一遍：
-
-```bash
-gcc -std=c17 -Wall -Wextra sum_index.c -o sum_index
-gcc -std=c17 -Wall -Wextra sum_pointer.c -o sum_pointer
-./sum_index
-./sum_pointer
+```terminal 编译并运行
+$ gcc -std=c17 -Wall -Wextra subscript_vs_star.c -o subscript_vs_star
+$ ./subscript_vs_star
+scores[0] 是 78，*(p + 0) 也是 78
+scores[1] 是 92，*(p + 1) 也是 92
+scores[2] 是 85，*(p + 2) 也是 85
+scores[3] 是 66，*(p + 3) 也是 66
+scores[4] 是 41，*(p + 4) 也是 41
 ```
 
-```text
-总和是 150
-总和是 150
-```
+五行是一一对应的：scores[2] 取到的是 85，*(p + 2) 取到的也是 85，咱们把两种写法比一比，到的是同一个格子。方括号的底细其实不长，p[i] 是 *(p + i) 的简写，编译器拿到的是 p[i]，翻成 *(p + i) 再去取数的话，走的是同一条路。所以用数组名写下标、用指针写下标，到内存里去的也是同一条路，p 装的是排头的地址，p + i 到的就是第 i 个元素的格子。
 
-第一行是下标那版印的，第二行是指针那版印的，两版算出来的和一模一样。你看下标那版，它的格子号就是 i，指针那版干的活有两样：读出 `*p` 加进 total、再把 p 加一。
+## 用指针把数组走一遍
 
-指针那版每转一圈都往前走了一格，它转到第五圈的时候，p 已经站到数组后面去了。你的循环停下来的时候也是这样，再拿它取一次值就越界了。讲下标越界的那一章里，你见过越界读写会出什么事，指针自己是不数格子的，走过头了它也不吭声。
-
-## 数组名不能赋值
-
-你也许想问：能不能把 p 赋给 a？我把这个程序敲进一个临时文件试了试，gcc 直接拦了下来。
+遍历的活指针也能接：p 的起点是排头，一步一步地往前加，停的地方是排尾的下一格。排尾的下一格是 scores + count，count 装的是格数，[讲数组的那一章](../05-arrays-text/20-arrays.md)的 sizeof 相除算过它了。请您敲进 [walk_pointer.c](../../examples/06-pointers/25-pointer-and-array/walk_pointer.c)：
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int a[3] = {1, 2, 3};
-    int* p = a;
+    int scores[5] = {78, 92, 85, 66, 41};
+    int count = sizeof(scores) / sizeof(scores[0]);
 
-    a = p;
-    printf("%d\n", a[0]);
-
+    for (int* p = scores; p != scores + count; p = p + 1) {
+        printf("%d\n", *p);
+    }
     return 0;
 }
 ```
 
-```text
-assign_array.c: In function 'main':
-assign_array.c:7:7: error: assignment to expression with array type
-    7 |     a = p;
-      |       ^
+```terminal 编译并运行
+$ gcc -std=c17 -Wall -Wextra walk_pointer.c -o walk_pointer
+$ ./walk_pointer
+78
+92
+85
+66
+41
 ```
 
-你文件叫什么、报错落在第几行，和我的会不一样，不同版本的 gcc 措辞也会差几个字，总的意思是一样的。
+循环的条件，咱们念一遍的话，写出来的是 `p != scores + count`，等 p 到了排尾的下一格，条件不成立了，循环收了场。取数用的是 *p，p 加过了，格子也跟着换掉了，五个成绩全印了出来。i 循环和指针循环走的是同一排格子，i 加 1 到的是下一个下标，p 加 1 到的是下一个地址，* 把地址变成格子里的数。
 
-报错的意思是这个位置不能放数组名。数组名的确是个地址，可它不是变量：编译器没给 a 分一块存地址的地方，a 就是那排格子本身的名字。p 就不一样了，在 64 位的机器上它占了 8 个字节，装哪个地址由你说了算。
+## 数组交给函数，sizeof 量的是指针
 
-你拿 sizeof 分别量一下 a 和 p，差别就看出来了。`sizeof(a)` 给出的是整个数组占的字节数，`sizeof(p)` 给出的是一个地址占的字节数。
+[讲越界的那一章](../05-arrays-text/21-out-of-bounds.md)留过一个对不上的数：数组递进函数以后 sizeof 量出来的是 8，跟整排的字节数对不上。8 是指针的个头，这半笔[讲地址的那一章](../06-pointers/24-addresses.md)已经结了，还没结的是另一半，就是函数手里为什么只剩地址。咱们把量大小的活搬进函数里试。请您把下面的程序敲进一个临时文件，存成的文件名是 array_in_function.c：
+
+```c
+#include <stdio.h>
+
+void measure_in_function(int scores[]) {
+    printf("函数里 sizeof 量的是 %zu\n", sizeof(scores));
+}
+
+int main(void) {
+    int scores[10] = {78, 92, 85, 66, 41, 90, 73, 55, 88, 62};
+
+    printf("main 里 sizeof 量的是 %zu\n", sizeof(scores));
+    measure_in_function(scores);
+    return 0;
+}
+```
+
+```terminal 编译并运行
+$ gcc -std=c17 -Wall -Wextra array_in_function.c -o array_in_function
+array_in_function.c: In function ‘measure_in_function’:
+array_in_function.c:4:48: warning: ‘sizeof’ on array function parameter ‘scores’ will return size of ‘int *’ [-Wsizeof-array-argument]
+    4 |     printf("函数里 sizeof 量的是 %zu\n", sizeof(scores));
+      |                                                ^
+array_in_function.c:3:30: note: declared here
+    3 | void measure_in_function(int scores[]) {
+      |                          ~~~~^~~~~~~~
+main 里 sizeof 量的是 40
+函数里 sizeof 量的是 8
+```
+
+编译的时候看到警告是意料之中的，gcc 这回是替咱们把话挑明了的：警告说的是 sizeof 用在了数组的参数上，量出来的会是 int 指针的大小，note 把参数声明的地方也指了出来。卡片上的两个数摆在一块儿：main 里量的是 40，10 个 int 合起来的是 40 个字节，函数里量的是 8，8 是一个指针的个头。
+
+缘由是咱们开头说过的换法：数组名递进函数的时候，递过去的其实是排头的地址，函数手里接住的是一个 int* 的指针，它自己不知道后头跟着的一排有多长。sizeof 量的是手里的东西，指针量出来的是 8，整排的 40 是量不出来的，因为递过去的根本就不是整排，函数手里有的只是排头的地址。所以长度要咱们自己带，格数占的是另一个参数，递的时候跟着数组一块儿过去，[讲越界的那一章](../05-arrays-text/21-out-of-bounds.md)的 find 收的就是长度，路数到这儿全接上了。
+
+看见这个警告的时候，咱们该想起的就是长度没递进去。往后凡是把数组递给函数的场合，参数里都留一个格数的位置，[讲越界的那一章](../05-arrays-text/21-out-of-bounds.md)的 find，参数里留了一个放格数的位置，都是这么写的。
+
+## 不用 [] 求一组数的和
+
+请您新建一个程序，装一组数的数组声明好，加法用的全是指针，取格子求和的那一步不许带方括号，printf 印的得是总和。声明数组和用 sizeof 量大小的时候不在此限，照用的还是方括号。数组给您备好了，预期的总和是 452：
+
+```c
+int scores[6] = {78, 92, 85, 66, 41, 90};
+```
+
+```text
+总和是 452
+```
+
+::: details 参考答案
+答案的源文件是 [ex1_pointer_sum.c](../../examples/06-pointers/25-pointer-and-array/ex1_pointer_sum.c)，路数跟咱们在 walk_pointer 走过的是同一套：
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int a[4] = {10, 20, 30, 40};
-    int* p = a;
+    int scores[6] = {78, 92, 85, 66, 41, 90};
+    int count = sizeof(scores) / sizeof(scores[0]);
+    int sum = 0;
 
-    printf("sizeof(a) 是 %zu\n", sizeof(a));
-    printf("sizeof(p) 是 %zu\n", sizeof(p));
-
+    for (int* p = scores; p != scores + count; p = p + 1) {
+        sum = sum + *p;
+    }
+    printf("总和是 %d\n", sum);
     return 0;
 }
 ```
 
-整个文件我存成了 [sizeof_array_name.c](../../examples/06-pointers/25-pointer-and-array/sizeof_array_name.c)，你编出来跑：
-
-```bash
-gcc -std=c17 -Wall -Wextra sizeof_array_name.c -o sizeof_array_name
-./sizeof_array_name
+```terminal 编译并运行
+$ gcc -std=c17 -Wall -Wextra ex1_pointer_sum.c -o ex1_pointer_sum
+$ ./ex1_pointer_sum
+总和是 452
 ```
 
-```text
-sizeof(a) 是 16
-sizeof(p) 是 8
-```
+咱们让 p 从排头出发，条件查的是排尾的下一格，sum 攒的是 *p 取回来的数，攒的次数跟格数一样多，走到排尾的时候，452 就出来了。
+:::
 
-数组名代表的是整排格子，指针变量里只装了一个地址。所以你 `sizeof(a)` 拿到 16，四个 int 正好占了 16 个字节。你在 64 位的机器上跑 `sizeof(p)`，拿到的是 8，因为 p 自己占了 8 个字节，跟它装的是谁没关系。
-
-眼下我的指针都在 main 里打转，数组也在同一个函数里声明了。下一章我把指针当参数交给函数，函数拿到的只是一个地址，整个数组的每一格它都够得着。这里有一个容易忘的地方：sizeof 在函数里再也算不出数组的长度了，因为数组传进去的时候已经变成了一个指针。
+数组递到函数手里的时候，咱们到手的就只剩 8 了，格数是地址里查不出来的。

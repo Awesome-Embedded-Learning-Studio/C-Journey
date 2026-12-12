@@ -6,6 +6,7 @@ import { cppTemplateEscapePlugin } from '../plugins/escape-cpp-templates'
 import { kbdPlugin } from '../plugins/kbd-plugin'
 import { mermaidPlugin } from '../plugins/mermaid-plugin'
 import { tableWrapPlugin } from '../plugins/table-wrap-plugin'
+import { terminalPlugin } from '../plugins/terminal-plugin'
 import { applyTagsPageData } from './tags-manifest'
 import { buildSidebar } from './sidebar'
 import { nav } from './nav'
@@ -26,8 +27,8 @@ export default defineConfig({
   /* 文章里指向仓库根(scripts/、examples/ 等)的相对链接在站点里会 404,
      放行这类跳出 documents/ 的 ../../ 链接,站内链接照常查死链 */
   ignoreDeadLinks: [/\/\.\.\//],
-  /* documents/README.md 是仓库内导航,不进站 */
-  srcExclude: ['README.md'],
+  /* 仓库导航与开发规划不进入教程站 */
+  srcExclude: ['README.md', 'todo/**'],
 
   head: [
     ['link', { rel: 'icon', href: '/C-Journey/favicon.svg', type: 'image/svg+xml' }],
@@ -64,6 +65,8 @@ export default defineConfig({
     math: true,
     config(md) {
       cppTemplateEscapePlugin(md)
+      /* ```terminal 围栏先转成终端卡,再让 codeFold 处理其余代码块 */
+      terminalPlugin(md)
       codeFoldPlugin(md)
       codeLabelPlugin(md) /* 语言标签文案化,须排在 codeFold 之后 */
       kbdPlugin(md)

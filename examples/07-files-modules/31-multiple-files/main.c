@@ -1,7 +1,5 @@
 #include <stdio.h>
 
-#define MAX_SCORES 100
-
 struct ScoreSummary {
     int sum;
     int max;
@@ -11,30 +9,14 @@ struct ScoreSummary {
 struct ScoreSummary summarize(int* scores, int count);
 
 int main(void) {
-    FILE* fp = fopen("numbers.txt", "r");
+    int scores[] = {72, 95, 60, 88, 45, 79, 91, 63, 87, 50};
+    int count = 10;
 
-    if (fp == NULL) {
-        printf("打不开 numbers.txt\n");
-        return 1;
-    }
+    struct ScoreSummary report = summarize(scores, count);
 
-    int scores[MAX_SCORES];
-    int count = 0;
-
-    while (count < MAX_SCORES && fscanf(fp, "%d", &scores[count]) == 1) {
-        count++;
-    }
-
-    fclose(fp);
-
-    if (count == 0) {
-        printf("numbers.txt 里一个数也没读到\n");
-        return 1;
-    }
-
-    struct ScoreSummary summary = summarize(scores, count);
-
-    printf("总分 %d，最高分 %d，平均分 %.2f\n", summary.sum, summary.max, summary.average);
-
+    printf("人数：%d\n", count);
+    printf("总分：%d\n", report.sum);
+    printf("最高分：%d\n", report.max);
+    printf("平均分：%.1f\n", report.average);
     return 0;
 }

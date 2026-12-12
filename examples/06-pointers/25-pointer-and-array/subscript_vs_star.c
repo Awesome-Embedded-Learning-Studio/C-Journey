@@ -1,12 +1,11 @@
 #include <stdio.h>
 
 int main(void) {
-    int a[5] = {10, 20, 30, 40, 50};
-    int* p = a;
+    int scores[5] = {78, 92, 85, 66, 41};
+    int* p = scores;
 
-    printf("a[2] 是 %d\n", a[2]);
-    printf("p[2] 是 %d\n", p[2]);
-    printf("*(p + 2) 是 %d\n", *(p + 2));
-
+    for (int i = 0; i < 5; i = i + 1) {
+        printf("scores[%d] 是 %d，*(p + %d) 也是 %d\n", i, scores[i], i, *(p + i));
+    }
     return 0;
 }

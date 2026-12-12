@@ -3,12 +3,10 @@
 
 int main(void) {
     char name[8] = "Li Lei";
-    char short_name[] = "Li";
+    char packed[] = "Li";
     char roomy[8] = "Li";
-
-    printf("name：sizeof %zu，strlen %zu\n", sizeof(name), strlen(name));
-    printf("short_name：sizeof %zu，strlen %zu\n", sizeof(short_name), strlen(short_name));
-    printf("roomy：sizeof %zu，strlen %zu\n", sizeof(roomy), strlen(roomy));
-
+    printf("name：占 %zu，strlen 是 %zu\n", sizeof(name), strlen(name));
+    printf("packed：占 %zu，strlen 是 %zu\n", sizeof(packed), strlen(packed));
+    printf("roomy：占 %zu，strlen 是 %zu\n", sizeof(roomy), strlen(roomy));
     return 0;
 }

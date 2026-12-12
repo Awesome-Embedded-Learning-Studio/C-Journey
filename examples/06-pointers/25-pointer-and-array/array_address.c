@@ -1,13 +1,11 @@
 #include <stdio.h>
 
 int main(void) {
-    int a[4] = {10, 20, 30, 40};
-    int* p = a;
+    int scores[5] = {78, 92, 85, 66, 41};
 
-    printf("a 从 %p 开始\n", (void*)a);
-    printf("&a[0] 是 %p\n", (void*)&a[0]);
-    printf("p 里装的是 %p\n", (void*)p);
-    printf("a 和 &a[0] 相等吗：%s\n", a == &a[0] ? "相等" : "不相等");
-
+    printf("scores     交出来的是 %p\n", (void*)scores);
+    printf("&scores[0] 交出来的是 %p\n", (void*)&scores[0]);
+    printf("&scores[1] 交出来的是 %p\n", (void*)&scores[1]);
+    printf("sizeof 量整排量的是 %zu 个字节\n", sizeof(scores));
     return 0;
 }

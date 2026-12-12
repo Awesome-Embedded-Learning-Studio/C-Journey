@@ -1,14 +1,15 @@
+#include "stats.h"
 #include <stdio.h>
 
-#include "stats.h"
-
 int main(void) {
-    int scores[5] = {88, 92, 79, 95, 61};
-    struct ScoreSummary summary = summarize(scores, 5);
+    int scores[] = {72, 95, 60, 88, 45, 79, 91, 63, 87, 50};
+    int count = 10;
 
-    printf("总分 %d\n", summary.sum);
-    printf("最高分 %d\n", summary.max);
-    printf("平均分 %.1f\n", summary.average);
+    struct ScoreSummary report = summarize(scores, count);
 
+    printf("人数：%d\n", count);
+    printf("总分：%d\n", report.sum);
+    printf("最高分：%d\n", report.max);
+    printf("平均分：%.1f\n", report.average);
     return 0;
 }

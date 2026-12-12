@@ -8,6 +8,7 @@ import './article-table.css'
 import './article-list.css'
 import './tags.css'
 import { setupMermaid } from './mermaid-client'
+import { setupTerminal } from './terminal-client'
 import { setupDocImageZoom } from './image-client'
 import { setupDevFakeLag } from './dev-fake-lag'
 
@@ -50,6 +51,7 @@ export default {
   },
   setup() {
     setupMermaid()
+    setupTerminal()
     setupDocImageZoom()
     setupDevFakeLag()
   },
