@@ -72,7 +72,7 @@ static void test_edges(void) {
     check_int("空表读第 0 个", list_get(numbers, 0), 0);
     check_int("空表读第 -1 个", list_get(numbers, -1), 0);
 
-    /* list.c 开始时把容量定成 4，我放满 4 个，再放第 5 个。 */
+    /* list.c 开始时把容量定成 4，这里放满 4 个，再放第 5 个。 */
     check_int("放下第 1 个数", list_push(numbers, 1), 1);
     check_int("放下第 2 个数", list_push(numbers, 2), 1);
     check_int("放下第 3 个数", list_push(numbers, 3), 1);

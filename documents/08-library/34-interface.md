@@ -45,7 +45,7 @@ struct list {
 /*
  * 新建一个空列表。
  * 成功时交回一个指针，内存不够时交回 NULL。
- * 交回来的列表归你管，用完要交给 list_free。
+ * 交回来的列表归您管，用完要交给 list_free。
  */
 struct list* list_new(void);
 
@@ -60,7 +60,7 @@ void list_free(struct list* l);
  * 往末尾放一个数。l 不能是 NULL。
  * 成功时交回 1，失败时交回 0。
  * 失败时列表保持原样，原来的数一个都不动。
- * 放进去的是 value 的一份拷贝，你那边改它不影响列表。
+ * 放进去的是 value 的一份拷贝，您那边改它不影响列表。
  */
 int list_push(struct list* l, int value);
 

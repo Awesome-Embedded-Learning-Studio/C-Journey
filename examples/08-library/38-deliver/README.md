@@ -20,7 +20,7 @@ list 按顺序存整数，装满了就把容量翻一倍，旧数一个都不丢
 
 用的时候按这个顺序走：list_new 建列表，list_push 逐个放数，list_get 按下标读，最后 list_free 还掉。
 
-list_push 存的是 value 的拷贝，你改原变量不影响列表。
+list_push 存的是 value 的拷贝，您改原变量不影响列表。
 
 ## 编译怎么编
 
@@ -28,12 +28,12 @@ list_push 存的是 value 的拷贝，你改原变量不影响列表。
 
 链接自己的程序时，库写在源文件后面：
 
-`gcc -std=c17 -Wall -Wextra 你的程序.c liblist.a -o 你的程序`
+`gcc -std=c17 -Wall -Wextra 您的程序.c liblist.a -o 您的程序`
 
 ## 有哪些限制
 
 - 只装 int，别的类型要另写一份。
-- list_get 越界时交回 0，你读到 0 分不出是越界还是真值。
+- list_get 越界时交回 0，您读到 0 分不出是越界还是真值。
 - list_push、list_get、list_size 传 NULL 都是未定义行为，程序可能当场崩。
 - 线程不安全，两个线程同时 push 会写坏数据，要自己加锁。
 - 只能往末尾加，不能删、不能插。
