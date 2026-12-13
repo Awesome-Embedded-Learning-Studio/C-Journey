@@ -1,6 +1,14 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   site:
@@ -39,5 +47,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
       - run: python3 scripts/build_examples.py
+
+  format:
+    name: C 代码格式检查
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned clang-format
+        run: |
+          python3 -m pip install --quiet clang-format==19.1.7
+          clang-format --version
+      - name: Check C/C++ formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f .clang-format ]; then
+            echo '::error::missing .clang-format'
+            exit 1
+          fi
+          mapfile -t files < <(git ls-files -- \
+            '*.c' '*.h' '*.cpp' '*.hpp' '*.cc' '*.hh' '*.cxx' '*.ino')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo 'no C/C++ files to check'
+            exit 0
+          fi
+          echo "Checking ${#files[@]} files..."
+          clang-format --dry-run --Werror --style=file "${files[@]}"
