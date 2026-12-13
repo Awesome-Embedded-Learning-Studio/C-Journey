@@ -3,8 +3,8 @@
 
 规则:
   - 每个文档必须有 frontmatter(YAML 头),且必含 title。
-  - 其余字段(chapter / order / difficulty / platform / c_standard / tags)
-    出现就必须合法;缺失仅作提示,不致命(便于逐步收紧)。
+  - chapter / order 出现就必须是非负整数;difficulty / platform / c_standard / tags
+    出现就必须合法。缺失不致命,便于内容分批补齐。
 退出码:0 通过;1 有错误;2 缺 PyYAML。
 依赖:PyYAML(pip install pyyaml)。
 """
@@ -20,7 +20,7 @@ except ImportError:
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tags import (  # noqa: E402
-    DIFFICULTIES, PLATFORM_TAGS, C_STANDARDS, CHAPTERS, EXTRA_CHAPTERS, is_valid_tag,
+    DIFFICULTIES, PLATFORM_TAGS, C_STANDARDS, is_valid_tag,
 )
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -65,10 +65,10 @@ for md in sorted(DOCS.rglob("*.md")):
             errors.append(f"{rel}: 缺少必填字段 {k}")
 
     ch = fm.get("chapter")
-    if ch is not None and not (isinstance(ch, int) or ch in EXTRA_CHAPTERS):
-        errors.append(f"{rel}: chapter={ch!r} 非法(应为整数阶段号 或 'advanced')")
+    if ch is not None and not (isinstance(ch, int) and not isinstance(ch, bool) and ch >= 0):
+        errors.append(f"{rel}: chapter={ch!r} 非法(应为非负整数)")
 
-    if "order" in fm and not isinstance(fm["order"], int):
+    if "order" in fm and not (isinstance(fm["order"], int) and not isinstance(fm["order"], bool) and fm["order"] >= 0):
         errors.append(f"{rel}: order 应为整数,实际 {fm['order']!r}")
 
     d = fm.get("difficulty")

@@ -192,6 +192,17 @@ class LinkChecker:
                     )
                 continue
 
+            # 跳出 documents/ 的相对链接(指向 examples/、scripts/ 等仓库文件)按仓库根校验,
+            # 这些文件不进站内索引,不参与孤儿判断;站点的 ignoreDeadLinks 与这里保持一致
+            if not link_url.startswith('/'):
+                outside = (filepath.parent / link_url.split('#')[0]).resolve()
+                if self.tutorial_dir.resolve() not in outside.parents:
+                    if not outside.exists():
+                        self.errors.append(
+                            f"{rel_path}:{line_num} - Broken link: [{link_text}]({link_url})"
+                        )
+                    continue
+
             candidates = self.candidate_paths(link_url, filepath)
 
             if not candidates:

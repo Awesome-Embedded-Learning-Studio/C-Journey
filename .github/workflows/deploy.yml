@@ -1,6 +1,6 @@
 # 将 VitePress 站点部署到 GitHub Pages
-# 触发:push 到 main,或手动 workflow_dispatch
-# 首次使用需在仓库 Settings → Pages → Source 选 "GitHub Actions"
+# 触发: push 到 main, 或手动 workflow_dispatch
+# 首次使用需在仓库 Settings -> Pages -> Source 选 "GitHub Actions"
 name: Deploy Site to Pages
 
 on:
@@ -19,28 +19,28 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # lastUpdated 需要完整历史
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: pnpm
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: documents/.vitepress/dist
+          path: site/.vitepress/dist
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,114 +1,19 @@
-# AI Tools(仅公开 writing-style.md 作者契约;settings/drafts/cache 仍私有)
-.claude/*
-!.claude/writing-style.md
-
-# Editor backups (如 os-from-scratch 里残留的 kernel.bin~)
-*~
-
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
-
-# 项目构建产物（song 播放器无扩展名可执行文件）
-/projects/song/play
-/projects/song/music_player
-
-# Python 字节码缓存（运行 scripts/ 下的脚本会生成，不该入库）
+# Python
 __pycache__/
-*.py[cod]
+*.pyc
+FAILED_DOXYGEN.md
 
-# ===== 旧代码整合补充：IDE / 构建系统目录 =====
-.vs/
+# 依赖与站点构建产物
+node_modules/
+site/.vitepress/dist/
+site/.vitepress/cache/
+site/.vitepress/.temp/
+
+# 本地编辑器
 .vscode/
 .idea/
-build/
-_build_ci/
-cmake-build*/
-Debug/
-Release/
-x86/
-x64/
 
-# Visual Studio 缓存与预编译头
-*.ipch
-*.tlog
-*.lastbuildstate
-*.unsuccessfulbuild
-Browse.VC.db
-*.db
-
-# 镜像 / 介质构建产物
-*.img
-*.iso
-*.mp3
-
-# Keil / 嵌入式 IDE 产物（保留 .uvproj/.uvopt 工程文件）
-Objects/
-Listings/
-Output/
-*.uvgui.*
-*.bak
-*.Administrator
-
-# ===== VitePress 站点构建产物 =====
-node_modules/
-documents/.vitepress/dist/
-documents/.vitepress/cache/
-documents/.vitepress/.build-cache/
-*.local
-pnpm-debug.log*
-_tmp_/
-
-pnpm-workspace.yaml
+# 编译中间产物
+*.o
+*.obj
+*.exe

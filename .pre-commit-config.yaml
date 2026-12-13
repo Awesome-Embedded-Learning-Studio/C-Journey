@@ -1,30 +1,40 @@
-# C-Journey pre-commit:在本地执行与 CI 一致的检查。
-# 首次使用: pip install pre-commit && pre-commit install
-# 之后每次 git commit 自动运行。CI(.github/workflows/ci.yml)是最终硬门。
-repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
-    hooks:
-      - id: end-of-file-fixer
-      - id: trailing-whitespace
-        exclude: \.md$ # Markdown 保留行尾两空格(硬换行)
-      - id: check-yaml
-      - id: check-added-large-files
-        args: [--maxkb=1500]
-      - id: check-merge-conflict
+# Install with: pre-commit install
+# (CI 跑同样的检查,没装 pre-commit 时由 CI 兜底)
 
+repos:
+  # Markdown linting
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.38.0
+    hooks:
+      - id: markdownlint
+        args: ['--config', '.markdownlint.json']
+        files: '^documents/.*\.md$'
+        exclude: '^documents/.*\bindex\.md$'
+
+  # Local hooks
   - repo: local
     hooks:
-      - id: clang-format-examples
-        name: clang-format (examples/)
+      - id: clang-format
+        name: clang-format C sources
         entry: clang-format -i
         language: system
-        files: ^examples/.*\.(c|h)$
-        require_serial: true
+        files: '\.(c|h)$'
 
       - id: validate-frontmatter
-        name: validate frontmatter (documents/)
+        name: Validate frontmatter
         entry: python3 scripts/validate_frontmatter.py
         language: system
-        files: ^documents/.*\.md$
+        files: '^documents/.*\.md$'
         pass_filenames: false
+
+  # Added large files, whitespace, yaml
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: check-added-large-files
+        args: ['--maxkb=1500']
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        files: '^documents/.*\.md$'
+      - id: check-yaml
+        files: '^\.github/.*\.ya?ml$'
