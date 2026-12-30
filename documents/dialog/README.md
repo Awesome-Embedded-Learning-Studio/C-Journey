@@ -1,13 +1,13 @@
 # C-Journey 对话式教学重构工作区
 
-本目录（`documents-dialogue/`）用于存放 **C-Journey 对话式教学版本** 的全部文档，与原教程目录 `documents/` 保持平级完全隔离，**不修改原文档**，暂不改动 `site/` 站点配置。
+本目录（`documents/dialog/`）用于存放 **C-Journey 对话式教学版本** 的全部文档，与原教程各单元目录保持隔离，**不修改原文档**，暂不改动 `site/` 站点配置。
 
 ## 目录结构
 
-目录划分与原 `documents/` 一一对应，便于对照重构与后续按需接入站点：
+目录划分与原 `documents/` 各单元一一对应，便于对照重构与后续按需接入站点：
 
 ```text
-documents-dialogue/
+documents/dialog/
 ├── README.md               # 本说明与重构进度清单
 ├── index.md                # 对话式教学版总览与目录入口
 ├── setup/                  # 准备（环境搭建）
@@ -27,16 +27,19 @@ documents-dialogue/
 - **语气与表现形式**：
   - 轻松吐槽、自然玩梗，善用颜文字（如 `o((>ω< ))o`、`(っ °Д °;)っ`、`QAQ`、`O.o`）与括号动作描写（如 `(乖乖坐好，呈听讲姿态)`），**不使用 emoji**。
   - **硬性禁令：严禁使用任何破折号**（包括中文双破折号与英文长短破折号），停顿与补充改用逗号、冒号、省略号、括号或拆成短句。
+- **人设与对话连贯性**：
+  - **读者不超纲**：零基础读者不提前懂未讲过的命令或术语，首次出现的命令（如 `ls`、`cp`、`-o` 等）由读者发问或作者顺手科普含义。
+  - **对话不断档**：不让 `::: warning` 等提示卡片代替 `作者：` 接话，每次提问都由角色亲自回应；注意说话对象不串台。
 - **技术与教学结构**：
   - 完整保留原文档的 frontmatter、知识点、代码示例、终端卡片、报错排查与章末练习折叠块，确保技术准确无遗漏。
-  - 代码与报错通过“读者发问 / 读者踩坑 + 作者拆解”自然串起来，避免大段干涩说明书。
+  - 尚未重构的跨章链接先指到 `documents/` 原版对应章节，待对应对话版章节完成后再切回 `documents/dialog/` 内部链接，保证全站链接校验持续通过。
 
 ## 重构进度清单
 
 ### 准备（setup）
 
-- [ ] `setup/wsl2.md`（原：[documents/setup/wsl2.md](../documents/setup/wsl2.md)）
-- [ ] `setup/msys2.md`（原：[documents/setup/msys2.md](../documents/setup/msys2.md)）
+- [ ] `setup/wsl2.md`（原：[documents/setup/wsl2.md](../setup/wsl2.md)）
+- [ ] `setup/msys2.md`（原：[documents/setup/msys2.md](../setup/msys2.md)）
 
 ### 单元一：走进第一个程序
 
