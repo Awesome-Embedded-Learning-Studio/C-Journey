@@ -59,7 +59,9 @@ pacman -Suy
 
 读者：`-Suy` 这仨字母又是啥暗号呀？
 
-作者：`S` 是安装同步的大动作，`y` 是拉最新软件清单，`u` 是把已装的包升级。滚完进度要是打出 `there is nothing to do`（没啥可更的），说明你刚下的包已经够新，正常！
+作者：拆开记超好懂：`-S` 是 sync（同步）的缩写，管下载安装和同步软件；`u` 可以记成 update / upgrade（更新升级）的缩写，负责把已经装好的旧包升到最新；`y` 则是刷新并拉一份最新的软件清单。
+
+作者：合起来敲下去，屏幕就会开始滚进度。要是滚完打出 `there is nothing to do`（没啥可更的），说明你刚下的安装包已经够新啦，完全正常！
 
 读者：(敲完一会儿突然停住弹英文) 欸？它提示说 `To complete this update all MSYS2 processes including this terminal will be closed`，让我敲 Y，是要把我窗口关了吗 O.o
 
