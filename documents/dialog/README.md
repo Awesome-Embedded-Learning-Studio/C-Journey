@@ -46,9 +46,9 @@ documents/dialog/
 ### 单元一：走进第一个程序
 
 - [x] [01-first-program/01-start-with-a-program.md](01-first-program/01-start-with-a-program.md)：从一个能跑的程序开始
-- [ ] `01-first-program/02-edit-and-run-again.md`：改一行，再运行一次
-- [ ] `01-first-program/03-read-the-error.md`：出错的时候从哪里读起
-- [ ] `01-first-program/04-what-gcc-does.md`：编译器替您做了哪些事
+- [x] [01-first-program/02-edit-and-run-again.md](01-first-program/02-edit-and-run-again.md)：改一行，再运行一次
+- [x] [01-first-program/03-read-the-error.md](01-first-program/03-read-the-error.md)：出错的时候从哪里读起
+- [x] [01-first-program/04-what-gcc-does.md](01-first-program/04-what-gcc-does.md)：编译器替您做了哪些事
 
 ### 单元二：用数据表达问题
 

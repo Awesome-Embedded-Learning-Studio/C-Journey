@@ -15,9 +15,9 @@ description: 对话式重构的 C 语言入门教程
 ## 单元一　走进第一个程序
 
 - [《从一个能跑的程序开始》](01-first-program/01-start-with-a-program.md)
-- `01-first-program/02-edit-and-run-again.md`：改一行，再运行一次
-- `01-first-program/03-read-the-error.md`：出错的时候从哪里读起
-- `01-first-program/04-what-gcc-does.md`：编译器替您做了哪些事
+- [《改一行，再运行一次》](01-first-program/02-edit-and-run-again.md)
+- [《出错的时候从哪里读起》](01-first-program/03-read-the-error.md)
+- [《编译器替您做了哪些事》](01-first-program/04-what-gcc-does.md)
 
 ## 单元二　用数据表达问题
 
