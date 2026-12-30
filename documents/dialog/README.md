@@ -40,8 +40,8 @@ documents/dialog/
 
 ### 准备（setup）
 
-- [ ] `setup/wsl2.md`（原：[documents/setup/wsl2.md](../setup/wsl2.md)）
-- [ ] `setup/msys2.md`（原：[documents/setup/msys2.md](../setup/msys2.md)）
+- [x] [setup/wsl2.md](setup/wsl2.md)：把工具装好（WSL2）
+- [x] [setup/msys2.md](setup/msys2.md)：装不上 WSL 就用 MSYS2
 
 ### 单元一：走进第一个程序
 

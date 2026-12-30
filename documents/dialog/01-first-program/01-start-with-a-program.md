@@ -59,7 +59,7 @@ c_standard: 17
 
 作者：很简单！空文件夹起步，亲手写个 [hello.c](../../../examples/01-first-program/01-start-with-a-program/hello.c)，用 gcc 编出 `hello`，让屏幕蹦出 `你好，C 语言` 就通关！
 
-作者：要是工具还没装，先去[准备页《把工具装好》](../../setup/wsl2.md)把装备凑齐。装不上 WSL 的话走[准备页二（MSYS2 路线）](../../setup/msys2.md)，照它末尾清单来，下面连 WSL 那步直接跳过就行。
+作者：要是工具还没装，先去[准备页《把工具装好》](../setup/wsl2.md)把装备凑齐。装不上 WSL 的话走[准备页二（MSYS2 路线）](../setup/msys2.md)，照它末尾清单来，下面连 WSL 那步直接跳过就行。
 
 读者：(一阵乒乒乓乓敲键盘) 报告！装备齐活！快发车！(｀・ω・´)
 
@@ -233,7 +233,7 @@ bash: gcc: command not found
 
 读者：`bash:` 开头，是终端在说话？
 
-作者：Bingo！终端说没找着 `gcc`。不是没装好，就是没连上 WSL。瞄一眼左下角有没有 WSL 徽标，或者回[准备页《把工具装好》](../../setup/wsl2.md)装一遍（Ubuntu 有时也会提示 `sudo apt install gcc`，照着敲也行）。
+作者：Bingo！终端说没找着 `gcc`。不是没装好，就是没连上 WSL。瞄一眼左下角有没有 WSL 徽标，或者回[准备页《把工具装好》](../setup/wsl2.md)装一遍（Ubuntu 有时也会提示 `sudo apt install gcc`，照着敲也行）。
 
 作者：那这两行呢？
 

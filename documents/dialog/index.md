@@ -9,8 +9,8 @@ description: 对话式重构的 C 语言入门教程
 
 ## 准备
 
-- `setup/wsl2.md`：把工具装好（WSL2）
-- `setup/msys2.md`：装不上 WSL 就用 MSYS2
+- [《把工具装好》](setup/wsl2.md)
+- [《装不上 WSL 就用 MSYS2》](setup/msys2.md)
 
 ## 单元一　走进第一个程序
 
