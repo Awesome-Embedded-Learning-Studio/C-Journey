@@ -43,7 +43,7 @@
     <td width="50%" valign="top">
       <h3>跟着对话读，切回文章查</h3>
       <a href="https://awesome-embedded-learning-studio.github.io/C-Journey/01-first-program/01-start-with-a-program"><img src="documents/images/screenshots/dialogue.png" alt="第 1 章开场，读者和橘猫作者的对话" width="100%"></a>
-      <p>两篇准备页和第 1 章都有对话版。读到一半想查命令，点顶栏的「文章」就能在原处接着看。只有文章的章节会直接显示正文。</p>
+      <p>两篇准备页和第一单元的四章都有对话版。读到一半想查命令，点顶栏的「文章」就能在原处接着看。只有文章的章节会直接显示正文。</p>
     </td>
     <td width="50%" valign="top">
       <h3>编译完，怎么没动静？</h3>
@@ -80,21 +80,23 @@
 | 想做的事 | 从这里动手 |
 | --- | --- |
 | 纠正文中的一处错误 | [正文](documents/)和[示例](examples/)按单元和章名对应。例如，第 1 章的第一份程序是 [hello.c](examples/01-first-program/01-start-with-a-program/hello.c)。 |
-| 给某一章补对话 | 对照[第 1 章文章稿](documents/01-first-program/01-start-with-a-program.md)和[对话稿](documents/01-first-program/01-start-with-a-program.talk.md)。两份稿子放在一起，对话稿用 `.talk.md` 结尾。 |
+| 给某一章补对话 | 先看[对话稿约定与进度](documents/dialog/README.md)。在 `documents/dialog/` 下沿用文章的单元目录和文件名，参考[第 1 章文章稿](documents/01-first-program/01-start-with-a-program.md)和[对话稿](documents/dialog/01-first-program/01-start-with-a-program.md)。 |
 | 改进阅读体验 | [站点主题](site/.vitepress/theme/)负责页面布局和互动组件，[Markdown 插件](site/.vitepress/plugins/)负责识别对话、终端记录等内容。 |
 
 <details>
 <summary>对话稿怎么写？</summary>
 
-沿用文章的文档头，标题的层级和顺序也要对应。每句对白单独成段，开头写 `作者：` 或 `读者：`。角色名后面可以加上 `[疑惑]`、`[开心]` 或 `[吃惊]`。比如：
+沿用文章的文档头，标题的层级和顺序也要对应。每句对白单独成段，开头写 `作者：` 或 `读者：`。比如：
 
 ```markdown
-读者[疑惑]：按了回车，终端怎么一句话也没回？
+读者：按了回车，终端怎么一句话也没回？
 
 作者：咱们敲个 `ls` 看看，原来只有 `hello.c`，现在旁边多了谁？
 ```
 
 代码和终端记录单独写在代码块里。两版在同一小节里用到相同的代码块时，保留相同的语言标记、标题和内容，这样切换版本时就能共用同一张卡片。
+
+相对链接从对话稿所在的目录算起。目标章节已有对话稿时，链接到那份稿子。还没有时，先链接到原文章。网站会把两种链接都指向对应的章节页。
 
 </details>
 

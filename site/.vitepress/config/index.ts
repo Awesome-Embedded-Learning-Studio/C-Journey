@@ -30,8 +30,8 @@ export default defineConfig({
   /* 文章里指向仓库根(scripts/、examples/ 等)的相对链接在站点里会 404,
      放行这类跳出 documents/ 的 ../../ 链接,站内链接照常查死链 */
   ignoreDeadLinks: [/\/\.\.\//],
-  /* 仓库导航与开发规划不进入教程站 */
-  srcExclude: ['README.md', 'todo/**', '**/*.talk.md'],
+  /* 对话稿由对应的文章页引入，不再单独生成路由和搜索条目。 */
+  srcExclude: ['README.md', 'todo/**', 'dialog/**'],
 
   head: [
     ['link', { rel: 'icon', href: '/C-Journey/favicon.svg', type: 'image/svg+xml' }],
@@ -79,7 +79,7 @@ export default defineConfig({
       mermaidPlugin(md)
       tableWrapPlugin(md)
       // Markdown 保留仓内相对路径，站点上的示例链接则指向公开源码。
-      md.core.ruler.after('inline', 'example-links', ({ tokens }) => {
+      md.core.ruler.after('cj-dialog-links', 'example-links', ({ tokens }) => {
         for (const token of tokens) {
           for (const child of token.children ?? []) {
             if (child.type !== 'link_open') continue

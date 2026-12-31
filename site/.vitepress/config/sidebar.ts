@@ -57,7 +57,7 @@ export function buildSidebar() {
     }
     const files = fs
       .readdirSync(dir)
-      .filter((f) => f.endsWith('.md') && !f.endsWith('.talk.md') && f !== 'index.md' && !/^\d+-index\.md$/.test(f))
+      .filter((f) => f.endsWith('.md') && f !== 'index.md' && !/^\d+-index\.md$/.test(f))
       .sort((a, b) => readOrder(path.join(dir, a), a) - readOrder(path.join(dir, b), b) || a.localeCompare(b))
     const hasIndex = fs.existsSync(path.join(dir, 'index.md'))
     return [
