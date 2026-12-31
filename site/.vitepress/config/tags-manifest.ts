@@ -84,7 +84,7 @@ export interface TagsIndex {
 /** 不算「文章」的文件:本页、404、README(index.md 单独判定,见 isArticleIndex) */
 const SKIP_FILE_NAMES = new Set(['tags.md', '404.md', 'README.md'])
 /** 不进扫描的目录:资源与公共目录 */
-const SKIP_DIR_NAMES = ['public', 'images', 'demos']
+const SKIP_DIR_NAMES = ['public', 'images', 'demos', 'todo', 'dialog']
 
 function walkMd(dir: string, out: string[]) {
   let entries

@@ -1,9 +1,12 @@
 ---
 title: C-Journey
 description: 写给第一次学编程的人的 C 语言教程
+layout: page
+sidebar: false
+pageClass: journey-home
 ---
 
-# C-Journey
+## 关于这本教程
 
 程序跑完的那一刻，屏幕上的成绩就没了，您想再算一次，就得重新把数据敲一遍了。改了一行代码，编译器报出来的错却不知道该从哪一行读起。第一次学编程的人差不多都会在这里停一下，这本教程就是从这些地方写起的。
 

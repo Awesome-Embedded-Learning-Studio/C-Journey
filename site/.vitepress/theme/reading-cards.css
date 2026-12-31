@@ -1,0 +1,330 @@
+/* ============================================================
+   reading-cards.css · 阅读区卡片化精修(暖纸圆角)
+   作用域:只在 .vp-doc 内生效,不碰对话区、标题、段落和其他组件。
+   引入顺序:在 custom.css 与 article-*.css 之后,做最后一层精修。
+   ============================================================ */
+
+/* ── 行内代码与 kbd ─────────────────────────────── */
+
+/* kbd:按键帽,浅底、描边、底边加重,同原型 .snippet 的按键质感 */
+.vp-doc kbd {
+  display: inline-block;
+  margin: 0 0.16em;
+  padding: 0.1em 0.42em;
+  border: 1px solid var(--vp-c-border, #d6cdbf);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--vp-c-bg-elv, #fffcf7);
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.84em;
+  line-height: 1.5;
+  vertical-align: text-bottom;
+  box-shadow: 0 1px 0 rgba(90, 70, 45, 0.05);
+}
+
+.dark .vp-doc kbd {
+  background: var(--vp-c-bg-soft, #1f1812);
+  border-color: var(--vp-c-border, #3d3225);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── 代码块:暖纸圆角精修(在 article-code.css 之上加最后一层) ── */
+
+.vp-doc div[class*='language-'] {
+  border-radius: 16px;
+  border-color: var(--article-code-border, var(--vp-c-divider, #e0d8cc));
+  box-shadow:
+    var(--article-code-shadow, 0 2px 8px rgba(90, 70, 45, 0.06)),
+    0 1px 2px rgba(90, 70, 45, 0.04);
+  transition: box-shadow 0.2s ease;
+}
+
+.vp-doc div[class*='language-']:hover {
+  box-shadow:
+    var(--article-code-shadow, 0 2px 8px rgba(90, 70, 45, 0.06)),
+    0 3px 10px rgba(90, 70, 45, 0.08);
+}
+
+.dark .vp-doc div[class*='language-'] {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ── 提示块(tip / warning / danger / info):暖纸圆角卡 ── */
+
+.vp-doc .custom-block {
+  border-radius: 14px;
+  border: 1px solid var(--vp-c-divider, #e0d8cc);
+  background: var(--vp-c-bg-soft-up, #fbf8f2);
+  padding: 14px 18px;
+  box-shadow: 0 1px 3px rgba(90, 70, 45, 0.05);
+}
+
+.vp-doc .custom-block-title {
+  font-weight: 650;
+}
+
+/* warning:琥珀色调,同原型 .warning 的橙底橙框 */
+.vp-doc .warning {
+  border-color: rgba(248, 171, 55, 0.4);
+  background: color-mix(in srgb, #ffa92d 10%, var(--vp-c-bg, #f7f3ec));
+}
+
+.vp-doc .warning .custom-block-title {
+  color: var(--vp-c-brand-1, #c2410c);
+}
+
+.dark .vp-doc .warning {
+  border-color: rgba(251, 146, 60, 0.32);
+  background: color-mix(in srgb, #f59e0b 9%, var(--vp-c-bg, #17120e));
+}
+
+/* danger:红调 */
+.vp-doc .danger {
+  border-color: rgba(220, 80, 80, 0.35);
+  background: color-mix(in srgb, #e5484d 8%, var(--vp-c-bg, #f7f3ec));
+}
+
+.vp-doc .danger .custom-block-title {
+  color: #b42318;
+}
+
+.dark .vp-doc .danger {
+  border-color: rgba(226, 98, 98, 0.3);
+  background: color-mix(in srgb, #e5484d 10%, var(--vp-c-bg, #17120e));
+}
+
+.dark .vp-doc .danger .custom-block-title {
+  color: #f97066;
+}
+
+/* tip / info:品牌暖橙的柔和版 */
+.vp-doc .tip,
+.vp-doc .info {
+  border-color: color-mix(in srgb, var(--vp-c-brand-3, #ea580c) 28%, var(--vp-c-divider, #e0d8cc));
+  background: color-mix(in srgb, var(--vp-c-brand-1, #c2410c) 6%, var(--vp-c-bg, #f7f3ec));
+}
+
+.vp-doc .tip .custom-block-title,
+.vp-doc .info .custom-block-title {
+  color: var(--vp-c-brand-1, #c2410c);
+}
+
+.dark .vp-doc .tip,
+.dark .vp-doc .info {
+  border-color: color-mix(in srgb, var(--vp-c-brand-3, #fdba74) 24%, var(--vp-c-border, #3d3225));
+  background: color-mix(in srgb, var(--vp-c-brand-1, #fb7228) 8%, var(--vp-c-bg, #17120e));
+}
+
+.dark .vp-doc .tip .custom-block-title,
+.dark .vp-doc .info .custom-block-title {
+  color: var(--vp-c-brand-1, #fb7228);
+}
+
+.dark .vp-doc .custom-block:not(.tip, .info, .warning, .danger) {
+  border-color: var(--vp-c-border, #3d3225);
+  background: var(--vp-c-bg-soft-up, #241c15);
+  box-shadow: none;
+}
+
+/* ── 折叠答案(details):圆角折叠卡,同原型 details 的样式 ──
+   注意:article-code.css 用 .vp-code-fold 控制长示例折叠,
+   那套折叠已在末尾单独还原,不受本段影响。 */
+
+.vp-doc details {
+  margin: 20px 0;
+  padding: 0;
+  border: 1px solid var(--vp-c-divider, #e0d8cc);
+  border-radius: 14px;
+  background: var(--vp-c-bg-soft-up, #fbf8f2);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(90, 70, 45, 0.05);
+  transition: box-shadow 0.2s ease;
+}
+
+.vp-doc details[open] {
+  box-shadow: 0 2px 8px rgba(90, 70, 45, 0.08);
+}
+
+.vp-doc details > summary {
+  padding: 12px 18px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--vp-c-brand-1, #c2410c);
+  font-weight: 650;
+  line-height: 1.7;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.vp-doc details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vp-doc details > summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--vp-c-brand-1, #c2410c);
+  transition: transform 0.2s ease;
+}
+
+.vp-doc details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.vp-doc details > summary:hover {
+  background: color-mix(in srgb, var(--vp-c-brand-1, #c2410c) 4%, transparent);
+}
+
+.vp-doc details > summary:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1, #c2410c);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+.vp-doc details > div {
+  padding: 12px 18px 6px;
+  border-top: 1px solid var(--vp-c-divider, #e0d8cc);
+}
+
+.dark .vp-doc details {
+  border-color: var(--vp-c-border, #3d3225);
+  background: var(--vp-c-bg-soft-up, #241c15);
+  box-shadow: none;
+}
+
+.dark .vp-doc details[open] {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dark .vp-doc details > div {
+  border-top-color: var(--vp-c-border, #3d3225);
+}
+
+.dark .vp-doc details > summary {
+  color: var(--vp-c-brand-1, #fb7228);
+}
+
+.dark .vp-doc details > summary::before {
+  color: var(--vp-c-brand-1, #fb7228);
+}
+
+.dark .vp-doc details > summary:hover {
+  background: color-mix(in srgb, var(--vp-c-brand-1, #fb7228) 7%, transparent);
+}
+
+/* 长示例折叠(.vp-code-fold 的 details)还原:它有整套自己的卡样式,上面通配 rules 不许碰它 */
+.vp-doc .vp-code-fold > details {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.vp-doc .vp-code-fold > details > summary {
+  padding: 13px 16px;
+  color: var(--article-code-accent, var(--vp-c-brand-1));
+  font-weight: 600;
+  background: transparent;
+}
+
+.vp-doc .vp-code-fold > details > summary::before {
+  content: none;
+}
+
+.vp-doc .vp-code-fold > details > summary:hover {
+  background: var(--article-code-header, transparent);
+}
+
+.vp-doc .vp-code-fold > details > div {
+  padding: 0;
+  border-top: none;
+}
+
+/* ── 表格:暖纸圆角卡,表头浅底、隔行微染 ── */
+
+.vp-doc table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  margin: 20px 0;
+  border: 1px solid var(--vp-c-divider, #e0d8cc);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 0.92em;
+  box-shadow: 0 1px 3px rgba(90, 70, 45, 0.05);
+}
+
+.vp-doc thead th {
+  background: var(--vp-c-bg-soft, #efe8dc);
+  color: var(--vp-c-text-1);
+  font-weight: 650;
+  border-bottom: 1px solid var(--vp-c-divider, #e0d8cc);
+  padding: 10px 16px;
+}
+
+.vp-doc tbody td {
+  padding: 9px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--vp-c-divider, #e0d8cc) 55%, transparent);
+}
+
+.vp-doc tbody tr:first-child td {
+  border-top: none;
+}
+
+.vp-doc tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--vp-c-bg-soft, #efe8dc) 45%, transparent);
+}
+
+.dark .vp-doc table {
+  border-color: var(--vp-c-border, #3d3225);
+  box-shadow: none;
+}
+
+.dark .vp-doc thead th {
+  background: var(--vp-c-bg-soft, #1f1812);
+  border-bottom-color: var(--vp-c-border, #3d3225);
+}
+
+.dark .vp-doc tbody td {
+  border-top-color: color-mix(in srgb, var(--vp-c-border, #3d3225) 60%, transparent);
+}
+
+.dark .vp-doc tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--vp-c-bg-soft, #1f1812) 55%, transparent);
+}
+
+/* ── 手机端收敛:内边距与字号收紧,保持可读 ── */
+
+@media (max-width: 640px) {
+  .vp-doc .custom-block {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .vp-doc details > summary {
+    padding: 10px 14px;
+  }
+
+  .vp-doc details > div {
+    padding: 10px 14px 4px;
+  }
+
+  .vp-doc thead th,
+  .vp-doc tbody td {
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-doc details,
+  .vp-doc details > summary,
+  .vp-doc details > summary::before,
+  .vp-doc div[class*='language-'] {
+    transition: none;
+  }
+}

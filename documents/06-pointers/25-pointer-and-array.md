@@ -135,6 +135,8 @@ scores[4] 是 41，*(p + 4) 也是 41
 
 五行是一一对应的：scores[2] 取到的是 85，*(p + 2) 取到的也是 85，咱们把两种写法比一比，到的是同一个格子。方括号的底细其实不长，p[i] 是 *(p + i) 的简写，编译器拿到的是 p[i]，翻成 *(p + i) 再去取数的话，走的是同一条路。所以用数组名写下标、用指针写下标，到内存里去的也是同一条路，p 装的是排头的地址，p + i 到的就是第 i 个元素的格子。
 
+<LessonLab kind="pointer-array" />
+
 ## 用指针把数组走一遍
 
 遍历的活指针也能接：p 的起点是排头，一步一步地往前加，停的地方是排尾的下一格。排尾的下一格是 scores + count，count 装的是格数，[讲数组的那一章](../05-arrays-text/20-arrays.md)的 sizeof 相除算过它了。请您敲进 [walk_pointer.c](../../examples/06-pointers/25-pointer-and-array/walk_pointer.c)：
