@@ -9,6 +9,7 @@
     "build": "pnpm check:links && vitepress build site",
     "build:force": "pnpm check:links && vitepress build site --cleanCache",
     "preview": "vitepress preview site",
+    "check:dialogue": "node --import tsx --test scripts/dialogue.test.mjs",
     "check:links": "python3 scripts/check_links.py",
     "check:frontmatter": "python3 scripts/validate_frontmatter.py",
     "build:examples": "python3 scripts/build_examples.py",

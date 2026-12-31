@@ -4,6 +4,7 @@ import { useData, withBase } from 'vitepress'
 import type { Bookmark } from '../reading'
 import JourneyMap from './JourneyMap.vue'
 import JourneyBoard from './JourneyBoard.vue'
+import { places } from '../places'
 
 const props = defineProps<{ recent?: Bookmark }>()
 const { theme } = useData()
@@ -14,7 +15,7 @@ const selected = ref<number>()
 const list = ref(false)
 const current = computed(() => units.value.findIndex(g => g.items.some(c => withBase(c.link) === props.recent?.url.split('#')[0])))
 const index = computed(() => selected.value ?? Math.max(0, current.value))
-const names = ['书房', '杂货铺', '林间小路', '木工作坊', '图书馆', '邮局', '档案室', '火车站']
+const names = places.slice(1)
 </script>
 
 <template>

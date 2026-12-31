@@ -1,0 +1,114 @@
+/* 单稿页始终使用书页。依据首屏的阅读方式选样式，不等 Vue 挂载再换版。 */
+.VPDoc:has(.cj-heading) {
+  isolation: isolate;
+  --cj-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --cj-page: #fffdf8;
+  --cj-rule: #b87540;
+  --cj-ornament: url('./art/book-rule.svg');
+  --cj-shadow: #6d48121a;
+  --cj-fiber: .045;
+}
+.dark .VPDoc:has(.cj-heading) {
+  --cj-page: #292421;
+  --cj-rule: #dda268;
+  --cj-shadow: #0e090644;
+  --cj-fiber: .022;
+}
+.cj-place { display: none; }
+
+/* 书页只在大屏上留纸边，窄屏把宽度还给正文和代码。 */
+@media screen {
+  :is(html:not([data-reading=talk]) .VPDoc, .VPDoc:not(:has(.cj-stage))):has(.cj-heading) {
+    background: var(--vp-c-bg-soft);
+    padding-top: 32px;
+  }
+  :is(html:not([data-reading=talk]) .VPDoc, .VPDoc:not(:has(.cj-stage))) .content-container:has(.cj-heading) {
+    position: relative;
+    background: var(--cj-page);
+    padding: clamp(30px, 3vw, 54px) clamp(32px, 4vw, 70px) 58px;
+    border: 1px solid var(--vp-c-border);
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: inset 5px 0 0 var(--vp-c-bg-soft), inset 6px 0 0 var(--vp-c-divider), 0 8px 36px var(--cj-shadow);
+    isolation: isolate;
+    --cj-paper-display: block;
+    --cj-title-font: var(--cj-serif);
+    --cj-line-height: 2;
+    --cj-title-weight: 750;
+  }
+  .content-container:has(.cj-heading)::before {
+    content: ''; display: var(--cj-paper-display, none); position: absolute; inset: 0;
+    background: url('./art/paper.svg'); opacity: var(--cj-fiber); z-index: -1; pointer-events: none;
+  }
+  .content-container:has(.cj-heading)::after {
+    content: ''; display: var(--cj-paper-display, none); position: absolute; top: -1px; right: 18px;
+    width: 17px; height: 47px; background: linear-gradient(90deg, #9c3f23, #ca6336 55%, #a73f23);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 79%, 0 100%);
+  }
+}
+.cj-heading + main .vp-doc { line-height: var(--cj-line-height, 1.9); }
+.cj-heading + main :is(h1, h2, h3) {
+  font-family: var(--cj-title-font, var(--vp-font-family-base));
+  font-weight: var(--cj-title-weight, 650);
+}
+/* 章首保留完整图案，小节间用短版。两侧细线向页边淡出，不拉伸中央图形。 */
+.cj-heading + main h1 { position: relative; border-bottom: 0; }
+.cj-heading + main h2 { position: relative; border-top: 0; padding-top: .85em; margin-top: 1.55em; }
+.cj-heading + main h2::before { border-right: 1px solid var(--cj-rule); padding-right: .75em; }
+.cj-heading + main :is(h1, h2)::after, .cj-heading + main .vp-doc hr {
+  --half: 64px;
+  height: 24px; border: 0; background: var(--cj-rule); pointer-events: none;
+  mask: var(--cj-ornament) center / calc(2 * var(--half)) auto no-repeat,
+    linear-gradient(to right, transparent, black) left center / calc(50% - var(--half)) 1px no-repeat,
+    linear-gradient(to left, transparent, black) right center / calc(50% - var(--half)) 1px no-repeat;
+}
+.cj-heading + main :is(h1, h2)::after { content: ''; position: absolute; left: 0; right: 0; margin: auto; }
+.cj-heading + main h1::after { bottom: -12px; }
+.cj-heading + main h2::after { --half: 40px; top: -12px; width: min(76%, 380px); opacity: .64; }
+
+/* 包边画在可拖动的目录分隔条上，左右留出细窄的明暗边。 */
+@media screen and (min-width: 960px) {
+  .Layout:has(.cj-heading) .rs-handle--left {
+    --trim: #b87b48;
+    --binding: #f4e5d0;
+    width: 11px; margin-left: -5px;
+    background: var(--binding);
+    box-shadow: inset 1px 0 #88502140, inset -1px 0 #88502140, 2px 0 7px #703b1410;
+  }
+  .dark .Layout:has(.cj-heading) .rs-handle--left { --trim: #c59769; --binding: #49372b; }
+  .Layout:has(.cj-heading) .rs-handle--left::before {
+    width: 7px; background: var(--trim); opacity: .72;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 64'%3E%3Cpath d='M3 0h1v20H3zm0 44h1v20H3zM2 23h3v3H2zm0 15h3v3H2zM0 32l3.5-5L7 32l-3.5 5Z'/%3E%3C/svg%3E") center top / 7px 64px repeat-y;
+  }
+  .Layout:has(.cj-heading) .rs-handle--left:is(:hover, .is-active)::before { background: var(--vp-c-brand-1); opacity: 1; }
+}
+
+/* 对话在房间中央排版，只有边缘的布景带颜色。 */
+html[data-reading=talk] .VPDoc:has(.cj-stage) {
+  background: linear-gradient(180deg, var(--vp-c-bg), #fbf0dc);
+  --cj-ornament: url('./art/trail-rule.svg');
+}
+html.dark[data-reading=talk] .VPDoc:has(.cj-stage) {
+  background: linear-gradient(180deg, var(--vp-c-bg), #302728);
+}
+html[data-reading=talk] .cj-place { display: inline-flex; align-items: center; gap: 6px; }
+.cj-place svg { width: 11px; color: var(--vp-c-brand-1); }
+html[data-reading=talk] .vp-doc .cj-turn { box-shadow: 0 3px 0 #7245210b, 0 8px 22px #72452106; }
+html[data-reading=talk] .vp-doc .cj-turn:has(.cj-shared) { max-width: min(90%, 100% - 66px); }
+html[data-reading=talk] .vp-doc .cj-turn:has(.term-demo) { width: 100%; }
+html[data-reading=talk] .cj-turn :is(ul,ol) > li::marker { color: var(--vp-c-brand-1); }
+.cj-continue { overflow-anchor: none; }
+
+@media (max-width: 959px) {
+  :is(html:not([data-reading=talk]) .VPDoc, .VPDoc:not(:has(.cj-stage))):has(.cj-heading) { background: var(--cj-page); }
+  .VPDoc .container .content .content-container:has(.cj-heading) {
+    padding: 0; border: none; box-shadow: none; background: transparent;
+  }
+  .content-container:has(.cj-heading)::after { display: none; }
+}
+@media (max-width: 670px) {
+  .cj-heading + main .vp-doc { line-height: 1.85; }
+  html[data-reading=talk] .vp-doc .cj-turn:has(.cj-shared) { max-width: calc(100% - 46px); }
+  html[data-reading=talk] .cj-turn div[class*='language-'].line-numbers-mode { padding-left: 0; }
+  html[data-reading=talk] .cj-turn div[class*='language-'] .line-numbers-wrapper { display: none; }
+  html[data-reading=talk] .cj-turn div[class*='language-'] code { padding-inline: 10px; font-size: .79rem; }
+}

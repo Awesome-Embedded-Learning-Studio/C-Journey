@@ -33,22 +33,25 @@ function sections(tokens: Token[]) {
   return groups
 }
 
-function speakers(tokens: Token[]) {
-  let turns = 0
+// 只在顶层发言处换人。列表、代码、提示框和折叠答案都留在这次发言里。
+// 小节开头无角色的内容（例如延伸阅读链接）随小节出现，不算作一句对白。
+function splitTurns(tokens: Token[]) {
+  const parts: Array<{ role?: string, mood?: string, body: Token[] }> = []
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]
-    if (t.type !== 'paragraph_open' || t.level) continue
-    const line = tokens[i + 1]
-    const match = /^(作者|读者)(?:\[(疑惑|开心|吃惊)\])?[：:]\s*/.exec(line.content)
-    if (!match) continue
-    const [, role, mood] = match
-    t.attrSet('class', `cj-turn ${role === '作者' ? 'cj-author' : 'cj-reader'}`)
-    t.attrSet('data-role', role)
-    if (mood) t.attrSet('data-mood', mood)
-    line.content = `<span class="cj-speaker">${role}${mood ? `（${mood}）` : ''}：</span>` + line.content.slice(match[0].length)
-    turns++
+    if (t.type === 'paragraph_open' && !t.level) {
+      const line = tokens[i + 1]
+      const match = /^(作者|读者)(?:\[(疑惑|开心|吃惊)\])?[：:]\s*/.exec(line.content)
+      if (match) {
+        const [, role, mood] = match
+        line.content = `<span class="cj-speaker">${role}${mood ? `（${mood}）` : ''}：</span>` + line.content.slice(match[0].length)
+        parts.push({ role, mood, body: [] })
+      }
+    }
+    if (!parts.length) parts.push({ body: [] })
+    parts[parts.length - 1].body.push(t)
   }
-  return turns
+  return parts
 }
 
 export function dialoguePlugin(md: MarkdownIt) {
@@ -64,8 +67,8 @@ export function dialoguePlugin(md: MarkdownIt) {
     for (const token of talk) {
       if (token.type === 'inline') token.meta = { ...token.meta, fromDialog: true }
     }
-    const turns = speakers(talk)
-    const story = sections(talk)
+    const story = sections(talk).map(s => ({ heading: s.heading, parts: splitTurns(s.body) }))
+    const turns = story.reduce((n, s) => n + s.parts.filter(p => p.role).length, 0)
     const article = sections(state.tokens)
     if (!turns || story.length !== article.length || article.some((s, i) => s.heading[0]?.tag !== story[i].heading[0]?.tag)) {
       throw new Error(`${sidecar} 需要作者或读者对白，且各级标题的数量和顺序应与文章一致`)
@@ -83,29 +86,47 @@ export function dialoguePlugin(md: MarkdownIt) {
       merged.push(...tokens)
       html('</div>')
     }
+    let step = 0
     article.forEach(({ heading, body }, index) => {
+      const first = Math.min(step + 1, turns)
+      heading[0]?.attrSet('data-cj-step', String(first))
       merged.push(...heading)
-      const other = story[index].body
       // 章内互动演示由文章维护，两版在同一小节末尾共用一个实例。
       const labs = body.filter(t => !t.level && t.type.startsWith('html_') && /^<LessonLab\b/.test(t.content))
       const prose = body.filter(t => !labs.includes(t))
-      let a = 0, b = 0
-      for (let i = 0; i < prose.length; i++) {
-        const block = prose[i]
-        if (block.level || block.type !== 'fence') continue
-        const j = other.findIndex((t, n) => n >= b && !t.level && t.type === 'fence' && t.info === block.info && t.content === block.content)
-        if (j < 0) continue
-        version('article', prose.slice(a, i))
-        version('talk', other.slice(b, j))
-        html('<div class="cj-shared">')
-        merged.push(block)
+      let a = 0
+      for (const { role, mood, body: other } of story[index].parts) {
+        if (role) {
+          const side = role === '作者' ? 'cj-author' : 'cj-reader'
+          html(`<div class="cj-turn ${side}" data-cj-step="${++step}" data-role="${role}"${mood ? ` data-mood="${mood}"` : ''}>`)
+          html(`<button class="cj-avatar" type="button" aria-label="${role}"></button>`)
+        } else html(`<div class="cj-intro" data-cj-step="${first}">`)
+
+        // 文章模式下外层不生成盒子。两份文字交替排在共用代码之前，
+        // 同一条发言可带多个围栏，切换时终端播放状态和复制按钮都不变。
+        let b = 0
+        for (let j = 0; j < other.length; j++) {
+          const block = other[j]
+          if (block.level || block.type !== 'fence') continue
+          const i = prose.findIndex((t, n) => n >= a && !t.level && t.type === 'fence' && t.info === block.info && t.content === block.content)
+          if (i < 0) continue
+          version('article', prose.slice(a, i))
+          version('talk', other.slice(b, j))
+          html('<div class="cj-shared">')
+          merged.push(prose[i])
+          html('</div>')
+          a = i + 1
+          b = j + 1
+        }
+        version('talk', other.slice(b))
         html('</div>')
-        a = i + 1
-        b = j + 1
       }
       version('article', prose.slice(a))
-      version('talk', other.slice(b))
-      merged.push(...labs)
+      if (labs.length) {
+        html(`<div data-cj-step="${Math.max(step, first)}">`)
+        merged.push(...labs)
+        html('</div>')
+      }
     })
     state.tokens = merged
   })

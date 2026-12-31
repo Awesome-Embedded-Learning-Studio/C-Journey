@@ -5,6 +5,7 @@ import { subscribeAfterRouteChange } from '../router-hooks'
 // 顶部阅读进度条：滚动时按 scrollTop / (scrollHeight - clientHeight) 算百分比。
 // 锈橙渐变 + 微光，固定在视口顶部。路由切换 rAF+300ms 双重重算（短页归零坑）。
 // scroll/resize 用 rAF 合并，一帧最多算一次。
+defineProps<{ dialogue?: number }>()
 const progress = ref(0)
 let raf: number | null = null
 
@@ -42,7 +43,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="reading-progress" aria-hidden="true">
-    <div class="reading-progress__bar" :style="{ width: progress + '%' }" />
+    <div class="reading-progress__bar" :style="{ width: (dialogue ?? progress) + '%' }" />
   </div>
 </template>
 
