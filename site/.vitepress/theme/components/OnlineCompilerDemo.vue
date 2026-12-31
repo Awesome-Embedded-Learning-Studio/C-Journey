@@ -21,7 +21,7 @@
 
     <!-- 默认态:只读源码 + "动手试一试" CTA。源码占满正文宽,不再两栏挤压 -->
     <div class="online-compiler-demo__inline">
-      <div class="online-compiler-demo__source-view">
+      <div v-if="!compact" class="online-compiler-demo__source-view">
         <div
           v-if="highlightedHtml"
           class="online-compiler-demo__source-highlight"
@@ -60,6 +60,7 @@
             <div>
               <p class="online-compiler-demo__eyebrow">Compiler Explorer</p>
               <strong id="ocd-modal-title">{{ title }}</strong>
+              <p v-if="compact">运行或打开 Godbolt 会将当前源码发送给 Compiler Explorer，请勿填写私人信息。</p>
             </div>
             <button
               class="online-compiler-demo__modal-close"
@@ -88,6 +89,7 @@
                 <textarea
                   ref="editorTextareaRef"
                   v-model="editorSource"
+                  aria-label="编辑 C 源码"
                   class="online-compiler-demo__textarea online-compiler-demo__editor-textarea"
                   spellcheck="false"
                   autocomplete="off"
@@ -125,6 +127,7 @@
             </div>
 
             <div class="online-compiler-demo__control-pane">
+              <p v-if="error" role="alert" class="online-compiler-demo__error">{{ error }}</p>
               <div class="online-compiler-demo__meta">
                 <span v-for="action in actions" :key="action.id">
                   {{ action.label }}: {{ action.compiler }} {{ action.options }}
@@ -247,7 +250,7 @@
       </div>
     </Teleport>
 
-    <p v-if="error" class="online-compiler-demo__error">
+    <p v-if="error && !modalOpen" class="online-compiler-demo__error">
       {{ error }}
     </p>
 
@@ -297,6 +300,7 @@ interface ActionSetting {
  */
 const props = withDefaults(defineProps<{
   title: string
+  compact?: boolean
   code?: string
   sourcePath?: string
   description?: string
@@ -441,11 +445,11 @@ const actions = computed<DemoAction[]>(() => {
   return available
 })
 
-async function loadSource(): Promise<string> {
-  if (editorOpen.value) {
+async function loadSource(original = false): Promise<string> {
+  if (!original && editorOpen.value) {
     return editorSource.value
   }
-  if (source.value) return source.value
+  if (!original && source.value) return source.value
 
   // 优先级 1:默认插槽(.md 里 <OnlineCompilerDemo>多行 C 代码</OnlineCompilerDemo>)
   if (hasSlot.value) {
@@ -521,6 +525,7 @@ function closeEditor(): void {
 
 // ── 浮层(模态):默认只显源码,点"动手试一试"弹完整 IDE ──
 const modalOpen = ref(false)
+defineExpose({ openModal })
 
 function onModalEsc(e: KeyboardEvent) {
   if (e.key === 'Escape' && modalOpen.value) closeModal()
@@ -551,11 +556,8 @@ async function resetEditor(): Promise<void> {
   error.value = ''
 
   try {
-    // 还原:清缓存后重新 load(slot/内联 code 会重新填回去;sourcePath 会重新 fetch)
-    if (!hasSlot.value && !hasInlineCode.value) {
-      source.value = ''
-    }
-    editorSource.value = await loadSource()
+    editorSource.value = await loadSource(true)
+    result.value = null
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
   } finally {

@@ -7,6 +7,8 @@ import { kbdPlugin } from '../plugins/kbd-plugin'
 import { mermaidPlugin } from '../plugins/mermaid-plugin'
 import { tableWrapPlugin } from '../plugins/table-wrap-plugin'
 import { terminalPlugin } from '../plugins/terminal-plugin'
+import { dialoguePlugin } from '../plugins/dialogue'
+import { homeBookPlugin } from '../plugins/home-book'
 import { applyTagsPageData } from './tags-manifest'
 import { buildSidebar } from './sidebar'
 import { nav } from './nav'
@@ -21,6 +23,7 @@ export default defineConfig({
   lastUpdated: true,
   base: '/C-Journey/',
   cleanUrls: true,
+  scrollOffset: 124,
   sitemap: {
     hostname: 'https://awesome-embedded-learning-studio.github.io/C-Journey',
   },
@@ -28,12 +31,13 @@ export default defineConfig({
      放行这类跳出 documents/ 的 ../../ 链接,站内链接照常查死链 */
   ignoreDeadLinks: [/\/\.\.\//],
   /* 仓库导航与开发规划不进入教程站 */
-  srcExclude: ['README.md', 'todo/**'],
+  srcExclude: ['README.md', 'todo/**', '**/*.talk.md'],
 
   head: [
     ['link', { rel: 'icon', href: '/C-Journey/favicon.svg', type: 'image/svg+xml' }],
-    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#F7F3EC' }],
-    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#17120E' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#fcfbf8' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#211e1c' }],
+    ['script', {}, `try{if(localStorage.getItem('cj-mode')!=='article')document.documentElement.dataset.reading='talk'}catch{}`],
     /* 字号防闪:渲染前读 localStorage('vp-font-size'),与 FontSizeSwitcher.vue 的键保持一致 */
     [
       'script',
@@ -65,6 +69,8 @@ export default defineConfig({
     math: true,
     config(md) {
       cppTemplateEscapePlugin(md)
+      dialoguePlugin(md)
+      homeBookPlugin(md)
       /* ```terminal 围栏先转成终端卡,再让 codeFold 处理其余代码块 */
       terminalPlugin(md)
       codeFoldPlugin(md)
@@ -72,6 +78,17 @@ export default defineConfig({
       kbdPlugin(md)
       mermaidPlugin(md)
       tableWrapPlugin(md)
+      // Markdown 保留仓内相对路径，站点上的示例链接则指向公开源码。
+      md.core.ruler.after('inline', 'example-links', ({ tokens }) => {
+        for (const token of tokens) {
+          for (const child of token.children ?? []) {
+            if (child.type !== 'link_open') continue
+            const href = child.attrGet('href')
+            if (!href?.startsWith('../../examples/')) continue
+            child.attrSet('href', 'https://github.com/Awesome-Embedded-Learning-Studio/C-Journey/blob/main/' + href.slice(6))
+          }
+        }
+      })
       /* 内联代码加 v-pre:防正文里 `${{ x }}` 被 Vue 当成模板插值 */
       const origInline = md.renderer.rules.code_inline
       md.renderer.rules.code_inline = function (...args) {
@@ -85,6 +102,8 @@ export default defineConfig({
 
   themeConfig: {
     siteTitle: 'C-Journey',
+    logo: '/favicon.svg',
+    aside: false,
     /* 版本信息以 git tag 为准 */
     footer: (() => {
       const bi = getBuildInfo()
