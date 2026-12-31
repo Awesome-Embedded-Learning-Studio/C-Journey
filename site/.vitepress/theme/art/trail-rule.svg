@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 24" shape-rendering="crispEdges">
+  <path d="M0 11h12v2H0zm16 0h4V9h2v2h4v2h-4v2h-2v-2h-4zm86 0h4V9h2v2h4v2h-4v2h-2v-2h-4zm14 0h12v2h-12z"/>
+  <path id="pine" d="M35 3h2v4h2v3h2v2h-2v2h3v3h-5v3h-2v-3h-5v-3h3v-2h-2v-2h2V7h2z"/>
+  <use href="#pine" x="56"/>
+  <path d="M44 18h4v-4h4v-4h4V6h4V2h4v4h4v4h4v4h4v-4h4v4h4v4h2v2H44zm6 0h22v-2h-2v-4h-4v-2h-2v2h-4v-2h-4v2h-2v4h-4z" fill-rule="evenodd"/>
+  <path d="M75 2h5v2h2v4h-8V4h1zM44 5h2v2h-2zm40 4h2v2h-2z"/>
+</svg>

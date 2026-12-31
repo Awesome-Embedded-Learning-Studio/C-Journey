@@ -3,7 +3,9 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { useReading } from './reading'
+import { places } from './places'
 import JourneyScene from './components/JourneyScene.vue'
+import ReadingScene from './components/ReadingScene.vue'
 import JourneyHome from './components/JourneyHome.vue'
 import FontSizeSwitcher from './components/FontSizeSwitcher.vue'
 import ResizableSidebar from './components/ResizableSidebar.vue'
@@ -16,7 +18,7 @@ import OnlineCompilerDemo from './components/OnlineCompilerDemo.vue'
 import hello from '../../../examples/01-first-program/01-start-with-a-program/hello.c?raw'
 
 const { page, frontmatter: fm, theme } = useData()
-const { chapter, talk, outline, active, progress, bookmarks, recent, marked, toggleMark, switchMode } = useReading()
+const { chapter, talk, inDialogue, shown, advance, outline, active, progress, bookmarks, recent, marked, toggleMark, switchMode } = useReading()
 const unit = computed(() => Number.parseInt(page.value.relativePath, 10) || 0)
 const tab = ref('本章')
 const lab = ref<InstanceType<typeof OnlineCompilerDemo>>()
@@ -37,7 +39,7 @@ async function openLab() {
 <template>
   <DefaultTheme.Layout>
     <template #layout-top>
-      <NavSpinner /><ReadingProgress /><ResizableSidebar /><MermaidLightbox /><ImageLightbox />
+      <NavSpinner /><ReadingProgress :dialogue="inDialogue ? progress : undefined" /><ResizableSidebar /><MermaidLightbox /><ImageLightbox />
     </template>
     <template #nav-bar-content-before>
       <div v-if="chapter" class="cj-toolbar">
@@ -83,16 +85,27 @@ async function openLab() {
       </div>
     </template>
     <template #sidebar-nav-after><div class="cj-hills" aria-hidden="true" /></template>
+    <template #doc-top>
+      <ReadingScene v-if="fm.dialogueTurns" :unit="unit" />
+    </template>
     <template #doc-before>
       <header v-if="chapter" class="cj-heading">
         <span>{{ unit ? `第 ${pad(fm.chapter)} 章` : '动手前的准备' }}</span>
         <span v-if="fm.c_standard">C{{ fm.c_standard }}</span>
-        <span v-if="fm.dialogueTurns && talk">{{ fm.dialogueTurns }} 条对话</span>
+        <span v-if="fm.dialogueTurns" class="cj-place">
+          <svg viewBox="0 0 14 18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 0h8v2h2v2h1v6h-2v2h-2v2H8v3H6v-3H4v-2H2v-2H0V4h1V2h2zM5 4v4h4V4z"/></svg>
+          {{ places[unit] }}
+        </span>
         <JourneyScene v-if="unit > 1" :unit="unit" class="cj-illustration" />
         <img v-else class="cj-illustration" src="./art/desk.png" alt="" />
       </header>
     </template>
     <template #doc-footer-before>
+      <div v-if="inDialogue && shown < fm.dialogueTurns" class="cj-continue">
+        <button type="button" @click="advance">下一条 <span aria-hidden="true">↓</span></button>
+        <span aria-live="polite">{{ shown }} / {{ fm.dialogueTurns }}</span>
+        <small v-if="shown === 1">也可以轻点正文或向下滚动</small>
+      </div>
       <OnlineCompilerDemo v-if="fm.chapter === 1" ref="lab" :code="hello" compact allow-run
         run-options="-std=c17 -Wall -Wextra" title="代码实验室 · hello.c"
         description="试着让 hello 多说一行。点击运行时，源码会发给 Compiler Explorer。" />

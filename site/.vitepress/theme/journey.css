@@ -103,10 +103,15 @@
 .cj-heading + main h2::before { content: counter(section, decimal-leading-zero); font: 600 .72em var(--vp-font-family-mono); color: var(--vp-c-brand-1); margin-right: 14px; }
 
 /* 没有脚本时读文章，单稿页没有以下两种容器。 */
-html:not([data-reading=talk]) .cj-talk, html[data-reading=talk] .cj-article { display: none; }
+html:not([data-reading=talk]) :is(.cj-talk, .cj-avatar), html[data-reading=talk] .cj-article { display: none; }
+html:not([data-reading=talk]) :is(.cj-turn, .cj-intro) { display: contents; }
 .cj-talk { display: flow-root; }
+.vp-doc .cj-turn .cj-talk > :first-child { margin-top: 0; }
+.vp-doc .cj-turn .cj-talk > :last-child { margin-bottom: 0; }
+html[data-reading=talk] .cj-turn .cj-shared > :first-child { margin: 14px 0 0; }
+html[data-reading=talk] .cj-shared + .cj-talk { margin-top: 14px; }
 .cj-turn { --avatar: url('./art/author.png'); --portrait: #ffe1b4; }
-.vp-doc p.cj-turn {
+:where(html[data-reading=talk]) .vp-doc .cj-turn {
   position: relative;
   width: fit-content;
   max-width: 78%;
@@ -119,38 +124,61 @@ html:not([data-reading=talk]) .cj-talk, html[data-reading=talk] .cj-article { di
   line-height: 1.8;
   min-height: 66px;
 }
-.vp-doc p.cj-reader {
+:where(html[data-reading=talk]) .vp-doc .cj-reader {
   --avatar: url('./art/reader.png'); --portrait: #d6e6ed;
   margin-inline: auto 63px;
   background: var(--cj-tint); border-color: var(--cj-edge); border-radius: 19px 5px 19px 19px;
 }
 .cj-speaker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.cj-turn::before, .cj-turn::after { position: absolute; left: -64px; width: 48px; text-align: center; }
-.cj-reader::before, .cj-reader::after { left: auto; right: -64px; }
-.cj-turn::before { content: ''; top: -1px; height: 48px; border-radius: 14px; background: var(--avatar) center / cover var(--portrait); image-rendering: pixelated; }
-.cj-turn::after { content: attr(data-role); top: 51px; color: var(--vp-c-text-2); font: 12px/1.4 var(--vp-font-family); }
-.cj-turn[data-mood]::after { color: var(--vp-c-brand-1); }
-.cj-turn[data-mood=疑惑]::before { transform: rotate(-9deg); }
-.cj-turn[data-mood=吃惊]::before { background-color: #ffe090; transform: scale(1.08); }
-.cj-turn[data-mood=开心]::before { background-color: #fbc5a3; transform: rotate(6deg); }
-.vp-doc p.cj-author + p.cj-author:not([data-mood]), .vp-doc p.cj-reader + p.cj-reader:not([data-mood]) { margin-top: -14px; min-height: 0; }
-:is(.cj-author + .cj-author, .cj-reader + .cj-reader):not([data-mood])::before,
-:is(.cj-author + .cj-author, .cj-reader + .cj-reader):not([data-mood])::after { display: none; }
+.cj-avatar {
+  --offset: -64px;
+  position: absolute; top: -1px; left: var(--offset); width: 48px; aspect-ratio: 1;
+  border-radius: 14px; cursor: help; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cj-reader .cj-avatar { left: auto; right: var(--offset); }
+.cj-avatar::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--avatar) center / cover var(--portrait); image-rendering: pixelated;
+}
+.cj-turn[data-mood=疑惑] .cj-avatar::before { transform: rotate(-9deg); }
+.cj-turn[data-mood=吃惊] .cj-avatar::before { background-color: #ffe090; transform: scale(1.08); }
+.cj-turn[data-mood=开心] .cj-avatar::before { background-color: #fbc5a3; transform: rotate(6deg); }
+/* 名牌只跟随头像，不随整条气泡触发，也不占正文高度。 */
+.cj-avatar::after {
+  content: attr(aria-label); visibility: hidden; pointer-events: none;
+  position: absolute; z-index: 1; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  padding: 7px 9px 4px; white-space: nowrap; font: 600 12px/1.45 var(--vp-font-family-base);
+  color: var(--vp-c-bg); background: var(--vp-c-text-1); border-radius: 6px;
+  clip-path: polygon(0 4px, calc(50% - 4px) 4px, 50% 0, calc(50% + 4px) 4px, 100% 4px, 100% 100%, 0 100%);
+}
+.cj-avatar:focus-visible::after { visibility: visible; }
+@media (hover: hover) { .cj-avatar:hover::after { visibility: visible; } }
+@media (hover: none) { .cj-avatar:focus::after { visibility: visible; } }
+.vp-doc .cj-author + .cj-author:not([data-mood]), .vp-doc .cj-reader + .cj-reader:not([data-mood]) { margin-top: -14px; min-height: 0; }
+:is(.cj-author + .cj-author, .cj-reader + .cj-reader):not([data-mood]) > .cj-avatar { display: none; }
+/* 首屏和减少动态效果时也不提前露出下一句，未读内容不占滚动空间。 */
+@media screen {
+  html[data-reading=talk] .vp-doc [data-cj-step]:not([data-cj-step="1"], [data-revealed]),
+  html[data-reading=talk] .VPDoc:has(.cj-turn:not([data-revealed])) .VPDocFooter > :not(.cj-continue) { display: none; }
+  /* 末条之后预留半屏给原生滚动，短开篇也能用手指滑动。 */
+  .VPDoc:has(.cj-continue) {
+    min-height: calc(135dvh - var(--vp-nav-height));
+    padding-bottom: 48dvh;
+    overflow-anchor: none;
+  }
+  .VPDoc .VPDocFooter:has(.cj-continue) { margin-top: 12px; }
+}
+.cj-continue { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--vp-c-text-2); font-size: 13px; }
+.cj-continue button { background: var(--cj-button); color: #fff; padding: 9px 20px; border-radius: 10px; box-shadow: 0 3px #8c3618; font: 600 15px/1.6 var(--vp-font-family-base); }
+.cj-continue button:hover { background: #aa4016; }
+.cj-continue button:active { transform: translateY(2px); box-shadow: 0 1px #8c3618; }
+.cj-continue > span { font-variant-numeric: tabular-nums; }
+.cj-continue small { flex-basis: 100%; text-align: center; font-size: 13px; }
+@media print { .cj-continue { display: none; } }
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* 固定气泡顶边，让缩放不会反过来触发滚动判定。 */
-  .cj-turn[data-revealed] {
-    --slide: -18px;
-    transform-origin: top left;
-    transition: opacity .22s ease-out, transform .38s cubic-bezier(.22,.88,.32,1.32);
-  }
-  .cj-reader[data-revealed] { --slide: 18px; transform-origin: top right; }
-  .cj-turn[data-revealed]:not([data-revealed=true], :focus-within) {
-    opacity: 0;
-    transform: translateX(var(--slide)) scale(.85);
-    pointer-events: none;
-    transition: opacity .16s ease-in, transform .2s ease-in;
-  }
-  .cj-turn[data-revealed=initial]:not(:focus-within) { transition: none; }
+  html[data-reading=talk] .cj-turn[data-revealed] { animation: cj-appear .22s ease-out; }
+  @keyframes cj-appear { from { opacity: 0; transform: translateY(7px); } }
 }
 @media (min-width: 1440px) {
   .VPNavBar.has-sidebar .container > .title { width: var(--vp-sidebar-width); }
@@ -179,12 +207,9 @@ html:not([data-reading=talk]) .cj-talk, html[data-reading=talk] .cj-article { di
   .cj-heading .cj-illustration { top: 18px; width: 24%; }
   .cj-heading + main h1 { font-size: 24px; padding: 9px 25% 22px 0; margin-bottom: 20px; min-height: 68px; }
   .VPDoc .vp-doc { font-size: 16px; }
-  .vp-doc p.cj-turn { margin-left: 46px; padding: .65em .85em; max-width: calc(100% - 50px); min-height: 54px; }
-  .vp-doc p.cj-reader { margin-inline: auto 46px; }
-  .cj-turn::before, .cj-turn::after { width: 36px; left: -47px; }
-  .cj-reader::before, .cj-reader::after { left: auto; right: -47px; }
-  .cj-turn::before { height: 36px; border-radius: 10px; }
-  .cj-turn::after { top: 39px; font-size: 11px; }
+  .vp-doc .cj-turn { margin-left: 46px; padding: .65em .85em; max-width: calc(100% - 50px); min-height: 54px; }
+  .vp-doc .cj-reader { margin-inline: auto 46px; }
+  .cj-avatar { --offset: -47px; width: 36px; border-radius: 10px; }
 }
 @media (max-width: 425px) {
   .VPNavBar:has(.cj-modes) .VPNavBarTitle .title { font-size: 0; }

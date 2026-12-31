@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 /**
  * 终端回放卡片。脚本约定(与 terminal-plugin.ts 一致):
@@ -51,13 +51,16 @@ const steps = computed<Step[]>(() => {
 
 const commandsOnly = computed(() => steps.value.map((s) => s.cmd).filter(Boolean).join('\n'))
 
-// 初始就显示完整可读的记录,不空屏等进场;播放类操作先清空再逐步补回。
-const shown = ref<Step[]>(steps.value.slice())
+const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const lines = steps.value.reduce((n, st) => n + Number(!!st.cmd) + st.out.length, 0)
+const canAnimate = () => lines <= LONG_SCRIPT_LINES && !prefersReducedMotion()
+const autoplay = typeof IntersectionObserver !== 'undefined' && canAnimate()
+const shown = ref<Step[]>(autoplay ? [] : steps.value.slice())
 const typingCmd = ref('')
 const typingOut = ref<string[]>([])
 
 const playing = ref(false)
-const done = ref(true)
+const done = ref(!autoplay)
 const copied = ref(false)
 const copiedIdx = ref(-1)
 const bodyRef = ref<HTMLElement | null>(null)
@@ -67,8 +70,43 @@ let timer: number | undefined
 const sleep = (ms: number) => new Promise<void>((resolve) => {
   timer = window.setTimeout(resolve, ms)
 })
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// 划过终端不算看过。首次停留时才开始，途中离开则下次从头放。
+let observer: IntersectionObserver | undefined
+let delay: number | undefined
+let inView = false
+function stopAuto() {
+  window.clearTimeout(delay)
+  observer?.disconnect()
+  observer = undefined
+  document.removeEventListener('visibilitychange', syncVisibility)
+}
+
+function syncVisibility() {
+  window.clearTimeout(delay)
+  if (!observer) return
+  if (inView && !document.hidden) {
+    if (!playing.value) delay = window.setTimeout(playAll, 260)
+  } else if (playing.value) {
+    cancelled = true
+    window.clearTimeout(timer)
+    playing.value = false
+    shown.value = []
+    typingCmd.value = ''
+    typingOut.value = []
+  }
+}
+
+onMounted(() => {
+  if (!autoplay || !bodyRef.value) return
+  observer = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1]
+    inView = entry.isIntersecting && entry.intersectionRatio >= .35
+    syncVisibility()
+  }, { threshold: .35, rootMargin: '-90px 0px -24px' })
+  observer.observe(bodyRef.value)
+  document.addEventListener('visibilitychange', syncVisibility)
+})
 
 function scrollToEnd() {
   nextTick(() => {
@@ -100,6 +138,7 @@ async function playStep(i: number) {
 }
 
 function finishAll() {
+  stopAuto()
   shown.value = steps.value.slice()
   typingCmd.value = ''
   typingOut.value = []
@@ -116,8 +155,7 @@ async function playAll() {
   shown.value = []
   typingCmd.value = ''
   typingOut.value = []
-  const totalLines = steps.value.reduce((n, st) => n + st.cmd.length + st.out.length, 0)
-  if (prefersReducedMotion() || totalLines > LONG_SCRIPT_LINES) {
+  if (!canAnimate()) {
     finishAll()
     return
   }
@@ -130,11 +168,13 @@ async function playAll() {
   if (cancelled) return
   playing.value = false
   done.value = true
+  stopAuto()
 }
 
 /** 手动单步:每次点一下放一条命令及其输出;放完了再点会从头再来一步。 */
 async function stepOnce() {
   if (playing.value) return
+  stopAuto()
   cancelled = false
   playing.value = true
   done.value = false
@@ -180,6 +220,7 @@ async function copyCommand(i: number) {
 }
 
 onBeforeUnmount(() => {
+  stopAuto()
   cancelled = true
   window.clearTimeout(timer)
 })
@@ -223,7 +264,7 @@ onBeforeUnmount(() => {
             type="button"
             class="term-btn"
             :title="isEn ? 'Replay from start' : '重播:回到开头重新回放'"
-            @click="playAll"
+            @click="stopAuto(); playAll()"
           >
             ↻ {{ isEn ? 'Replay' : '重播' }}
           </button>
@@ -238,7 +279,7 @@ onBeforeUnmount(() => {
         </template>
       </span>
     </div>
-    <div ref="bodyRef" class="term-body" :aria-busy="playing">
+    <div ref="bodyRef" class="term-body" :aria-busy="playing" :style="{ '--rows': lines + 1 }">
       <template v-for="(step, i) in shown" :key="i">
         <div v-if="step.cmd" class="term-line term-cmdline">
           <span class="term-prompt">$</span><span class="term-cmd">{{ step.cmd }}</span>
@@ -262,6 +303,7 @@ onBeforeUnmount(() => {
         <span class="term-prompt">$</span><span class="term-caret" />
       </div>
     </div>
+    <pre v-if="!done" class="term-print">{{ script }}</pre>
   </div>
 </template>
 
@@ -324,6 +366,8 @@ onBeforeUnmount(() => {
 .term-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .term-btn:focus-visible { outline: 2px solid #7ee787; outline-offset: 1px; }
 .term-body {
+  /* 预留完整输出的高度，避免打字时后续气泡和滚动位置不断移动。 */
+  min-height: min(420px, calc(var(--rows) * 1.6em + 24px));
   padding: 12px 14px;
   max-height: 420px;
   overflow: auto;
@@ -331,6 +375,11 @@ onBeforeUnmount(() => {
   tab-size: 4;
 }
 .term-line { min-height: 1.6em; }
+.term-print { display: none; }
+@media print {
+  .term-body:has(+ .term-print), .term-actions { display: none; }
+  .term-print { display: block; white-space: pre-wrap; }
+}
 .term-prompt { color: #7ee787; margin-right: 0.5em; user-select: none; }
 .term-cmdline { position: relative; width: max-content; min-width: 100%; padding-right: 2.1em; }
 /* 命令与输出区分:命令亮暖色、带提示符,输出冷灰并缩进一层 */
